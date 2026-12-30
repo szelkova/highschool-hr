@@ -1,0 +1,257 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection staffRoles (ID: lowercase email) -> fields: email (lowercase string <= 254), name (string 1..60), role ('pastor'|'dept'), deptId (valid deptId or ''), updatedAt (timestamp)
+// - Collection yearMeta (ID: YYYY) -> fields: year (string YYYY), departments (map of valid deptId -> {place, head, pastor, studentReg, teacherReg}), updatedBy (caller email), updatedAt (timestamp)
+// - Collection attendance (ID: YYYY-MM-DD__deptId) -> fields: date (YYYY-MM-DD matching year & docId), year (YYYY), deptId (valid deptId matching docId), grades (dept-scoped grade map of non-neg ints summing to student), student, teacher, newFriend, graduated, lostSheep (non-neg ints), updatedBy (caller email), updatedAt (timestamp)
+// - Collection members (ID: auto/custom) -> fields: type ('student'|'teacher'), dept (valid deptId), name (1..60), status ('재적'|'새친구'|'등반완료'|'장기결석'|'졸업'), grade ('1'|'2'|'3'|''), className (<= 20), school (<= 40), roleTitle (<= 30), assigned (<= 40), phone (<= 30), note (<= 500), updatedBy (caller email), updatedAt (timestamp)
+//
+// Access Matrix:
+// - staffRoles: get -> admin or self (verified lowercase email == docId); list/create/update/delete -> admin only
+// - yearMeta: get/list -> authorized staff (admin, pastor, dept); create/update/delete -> admin only
+// - attendance: get/list -> authorized staff; create/update -> admin or dept leader for own deptId only (docId/date/year/deptId immutable & bound); delete -> admin only
+// - members: get/list -> admin, pastor, or dept leader where resource.data.dept == callerDeptId(); create/update/delete -> admin or dept leader for own deptId only
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isAuthenticated()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function callerEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Bootstrapped HR Head Admin (single verified Google email)
+    function isAdmin() {
+      return isVerifiedUser()
+        && callerEmail() == 'shzelkova@gmail.com';
+    }
+
+    function staffDocPath() {
+      return /databases/$(database)/documents/staffRoles/$(callerEmail());
+    }
+
+    function hasStaffRole() {
+      return isVerifiedUser() && exists(staffDocPath());
+    }
+
+    function isValidDeptId(d) {
+      return d in ['1,2,3-1', '1,2-2', '1-3', '2-3', '3-2', '3-3', '스탭', '본부'];
+    }
+
+    function isPastor() {
+      return hasStaffRole()
+        && get(staffDocPath()).data.get('role', '') == 'pastor';
+    }
+
+    function isDeptLeader() {
+      return hasStaffRole()
+        && get(staffDocPath()).data.get('role', '') == 'dept'
+        && isValidDeptId(get(staffDocPath()).data.get('deptId', ''));
+    }
+
+    function callerDeptId() {
+      return get(staffDocPath()).data.get('deptId', '');
+    }
+
+    function isAuthorizedStaff() {
+      return isAdmin() || isPastor() || isDeptLeader();
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 254
+        && email == email.lower()
+        && email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$');
+    }
+
+    function isNonNegInt(n) {
+      return n is int && n >= 0 && n <= 5000;
+    }
+
+    function isValidDateStr(d) {
+      return d is string
+        && d.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function isValidUpdatedBy(updatedBy) {
+      return updatedBy is string
+        && updatedBy.size() <= 254
+        && updatedBy.lower() == callerEmail();
+    }
+
+    function isValidStaffRole(data, docEmail) {
+      return data.keys().hasAll(['email', 'name', 'role', 'deptId', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'name', 'role', 'deptId', 'updatedAt'])
+        && isValidEmail(data.email)
+        && data.email == docEmail
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.role in ['pastor', 'dept']
+        && data.deptId is string && data.deptId.size() <= 20
+        && ((data.role == 'pastor' && data.deptId == '') || (data.role == 'dept' && isValidDeptId(data.deptId)))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeptMetaEntry(entry) {
+      return entry is map
+        && entry.keys().hasAll(['place', 'head', 'pastor', 'studentReg', 'teacherReg'])
+        && entry.keys().hasOnly(['place', 'head', 'pastor', 'studentReg', 'teacherReg'])
+        && entry.place is string && entry.place.size() <= 40
+        && entry.head is string && entry.head.size() <= 40
+        && entry.pastor is string && entry.pastor.size() <= 40
+        && isNonNegInt(entry.studentReg)
+        && isNonNegInt(entry.teacherReg);
+    }
+
+    function isValidDeptMetaMap(depts) {
+      return depts is map
+        && depts.keys().hasOnly(['1,2,3-1', '1,2-2', '1-3', '2-3', '3-2', '3-3', '스탭', '본부'])
+        && (!('1,2,3-1' in depts) || isValidDeptMetaEntry(depts['1,2,3-1']))
+        && (!('1,2-2' in depts) || isValidDeptMetaEntry(depts['1,2-2']))
+        && (!('1-3' in depts) || isValidDeptMetaEntry(depts['1-3']))
+        && (!('2-3' in depts) || isValidDeptMetaEntry(depts['2-3']))
+        && (!('3-2' in depts) || isValidDeptMetaEntry(depts['3-2']))
+        && (!('3-3' in depts) || isValidDeptMetaEntry(depts['3-3']))
+        && (!('스탭' in depts) || isValidDeptMetaEntry(depts['스탭']))
+        && (!('본부' in depts) || isValidDeptMetaEntry(depts['본부']));
+    }
+
+    function isValidYearMeta(data, yearId) {
+      return data.keys().hasAll(['year', 'departments', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['year', 'departments', 'updatedBy', 'updatedAt'])
+        && data.year is string && data.year == yearId && data.year.matches('^20[0-9]{2}$')
+        && isValidDeptMetaMap(data.departments)
+        && isValidUpdatedBy(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGradesForDept(deptId, grades, student) {
+      return grades is map
+        && (
+          (deptId == '1,2,3-1'
+            && grades.keys().hasAll(['1-1', '2-1', '3-1'])
+            && grades.keys().hasOnly(['1-1', '2-1', '3-1'])
+            && isNonNegInt(grades['1-1']) && isNonNegInt(grades['2-1']) && isNonNegInt(grades['3-1'])
+            && student == grades['1-1'] + grades['2-1'] + grades['3-1'])
+          || (deptId == '1,2-2'
+            && grades.keys().hasAll(['1-2', '2-2'])
+            && grades.keys().hasOnly(['1-2', '2-2'])
+            && isNonNegInt(grades['1-2']) && isNonNegInt(grades['2-2'])
+            && student == grades['1-2'] + grades['2-2'])
+          || (deptId == '1-3'
+            && grades.keys().hasAll(['1-3'])
+            && grades.keys().hasOnly(['1-3'])
+            && isNonNegInt(grades['1-3'])
+            && student == grades['1-3'])
+          || (deptId == '2-3'
+            && grades.keys().hasAll(['2-3'])
+            && grades.keys().hasOnly(['2-3'])
+            && isNonNegInt(grades['2-3'])
+            && student == grades['2-3'])
+          || (deptId == '3-2'
+            && grades.keys().hasAll(['3-2'])
+            && grades.keys().hasOnly(['3-2'])
+            && isNonNegInt(grades['3-2'])
+            && student == grades['3-2'])
+          || (deptId == '3-3'
+            && grades.keys().hasAll(['3-3'])
+            && grades.keys().hasOnly(['3-3'])
+            && isNonNegInt(grades['3-3'])
+            && student == grades['3-3'])
+          || ((deptId == '스탭' || deptId == '본부')
+            && grades.size() == 0
+            && student == 0)
+        );
+    }
+
+    function isValidAttendance(data, docId) {
+      return data.keys().hasAll(['date', 'year', 'deptId', 'grades', 'student', 'teacher', 'newFriend', 'graduated', 'lostSheep', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['date', 'year', 'deptId', 'grades', 'student', 'teacher', 'newFriend', 'graduated', 'lostSheep', 'updatedBy', 'updatedAt'])
+        && isValidDateStr(data.date)
+        && data.year is string && data.year.matches('^20[0-9]{2}$')
+        && data.date[0:4] == data.year
+        && isValidDeptId(data.deptId)
+        && docId == data.date + '__' + data.deptId
+        && isNonNegInt(data.student)
+        && isValidGradesForDept(data.deptId, data.grades, data.student)
+        && isNonNegInt(data.teacher)
+        && isNonNegInt(data.newFriend)
+        && isNonNegInt(data.graduated)
+        && isNonNegInt(data.lostSheep)
+        && (!(data.deptId in ['스탭', '본부']) || (data.newFriend == 0 && data.graduated == 0 && data.lostSheep == 0))
+        && isValidUpdatedBy(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['type', 'dept', 'name', 'status', 'grade', 'className', 'school', 'roleTitle', 'assigned', 'phone', 'note', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['type', 'dept', 'name', 'status', 'grade', 'className', 'school', 'roleTitle', 'assigned', 'phone', 'note', 'updatedBy', 'updatedAt'])
+        && data.type in ['student', 'teacher']
+        && isValidDeptId(data.dept)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.status in ['재적', '새친구', '등반완료', '장기결석', '졸업']
+        && data.grade in ['1', '2', '3', '']
+        && data.className is string && data.className.size() <= 20
+        && data.school is string && data.school.size() <= 40
+        && data.roleTitle is string && data.roleTitle.size() <= 30
+        && data.assigned is string && data.assigned.size() <= 40
+        && data.phone is string && data.phone.size() <= 30
+        && data.note is string && data.note.size() <= 500
+        && isValidUpdatedBy(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
+    match /staffRoles/{email} {
+      allow get: if isAdmin() || (isVerifiedUser() && callerEmail() == email);
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() && isValidStaffRole(request.resource.data, email);
+    }
+
+    match /yearMeta/{yearId} {
+      allow get, list: if isAuthorizedStaff();
+      allow create, update: if isAdmin() && isValidYearMeta(request.resource.data, yearId);
+      allow delete: if isAdmin();
+    }
+
+    match /attendance/{docId} {
+      allow get, list: if isAuthorizedStaff();
+      allow create: if isValidAttendance(request.resource.data, docId)
+        && (isAdmin() || (isDeptLeader() && request.resource.data.deptId == callerDeptId()));
+      allow update: if isValidAttendance(request.resource.data, docId)
+        && resource != null
+        && request.resource.data.date == resource.data.get('date', '')
+        && request.resource.data.year == resource.data.get('year', '')
+        && request.resource.data.deptId == resource.data.get('deptId', '')
+        && (isAdmin() || (isDeptLeader() && resource.data.get('deptId', '') == callerDeptId() && request.resource.data.deptId == callerDeptId()));
+      allow delete: if isAdmin();
+    }
+
+    match /members/{memberId} {
+      allow get: if isAdmin()
+        || isPastor()
+        || (isDeptLeader() && resource != null && resource.data.get('dept', '') == callerDeptId());
+      allow list: if isAdmin()
+        || isPastor()
+        || (isDeptLeader() && resource.data.dept == callerDeptId());
+      allow create: if isValidMember(request.resource.data)
+        && (isAdmin() || (isDeptLeader() && request.resource.data.dept == callerDeptId()));
+      allow update: if isValidMember(request.resource.data)
+        && resource != null
+        && (isAdmin() || (isDeptLeader() && resource.data.get('dept', '') == callerDeptId() && request.resource.data.dept == callerDeptId()));
+      allow delete: if isAdmin()
+        || (isDeptLeader() && resource != null && resource.data.get('dept', '') == callerDeptId());
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
