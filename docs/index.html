@@ -2,128 +2,381 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>고등부 출결 관리</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>고등학교 인적자원부 · 출결 관리</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
-      --bg: #f4f6f9; --card: #ffffff; --soft: #eef2f6; --border: #e5e8eb;
-      --text: #191f28; --muted: #6b7684; --primary: #3182f6; --primary-fg: #ffffff;
-      --primary-soft: rgba(49, 130, 246, 0.12);
-      --success: #00a86b; --success-soft: rgba(0, 168, 107, 0.13);
-      --error: #f04452; --error-soft: rgba(240, 68, 82, 0.12);
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --soft: #f1f4f9;
+      --soft-hover: #e8edf5;
+      --border: #e6ebf2;
+      --border-strong: #d5dde8;
+      --text: #111827;
+      --text-sub: #374151;
+      --muted: #6b7280;
+      --primary: #1d64f2;
+      --primary-hover: #1754d3;
+      --primary-fg: #ffffff;
+      --primary-soft: #eef4ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --error: #dc2626;
+      --error-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius-card: 16px;
+      --radius-ctrl: 10px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --nav-h: 62px;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f1216; --card: #171c22; --soft: #222933; --border: #2c3542;
-        --text: #f3f5f8; --muted: #9aa5b4; --primary: #4b94ff; --primary-fg: #ffffff;
-        --primary-soft: rgba(75, 148, 255, 0.16);
-        --success: #22c55e; --success-soft: rgba(34, 197, 94, 0.15);
-        --error: #f87171; --error-soft: rgba(248, 113, 113, 0.15);
-      }
-    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-size: 14px; letter-spacing: -0.02em; line-height: 1.45; overflow-x: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -0.02em;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+    button, input, select, textarea { font-family: inherit; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
     .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { scrollbar-width: none; }
 
-    .topbar {
-      position: sticky; top: 0; z-index: 30;
-      background: color-mix(in srgb, var(--bg) 95%, transparent);
-      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+    /* Top App Bar (Clean native SaaS bar) */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .wrap { max-width: 672px; margin: 0 auto; padding: 12px 16px; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--soft); padding: 4px; border-radius: 12px; margin-top: 12px; }
-    .tab-btn {
-      height: 36px; border: 0; background: transparent; border-radius: 9px;
-      font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+    .app-header-inner {
+      max-width: 680px; margin: 0 auto;
+      height: 54px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .tab-btn.active { background: var(--card); color: var(--text); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--primary); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .brand-sub { font-size: 13.5px; font-weight: 500; color: var(--text-sub); white-space: nowrap; }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 21px; padding: 0 6px; border-radius: 6px;
+      background: var(--soft); color: var(--muted);
+      font-size: 10.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .live-dot { width: 5px; height: 5px; border-radius: 999px; background: var(--success); display: inline-block; }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03); overflow: hidden; }
+    .hdr-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .year-select {
+      width: auto; height: 30px; padding: 0 6px 0 8px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--card); color: var(--text);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: 0;
+      background: transparent; color: var(--text-sub);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+
+    /* Toast inside header */
+    .toast-wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 10px; }
+    .toast-bar {
+      padding: 9px 14px; border-radius: 10px;
+      background: #111827; color: #ffffff;
+      font-size: 12px; font-weight: 600; text-align: center;
+    }
+
+    /* Main Content Container */
+    .main-wrap {
+      max-width: 680px; margin: 0 auto;
+      padding: 18px 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Page Title Row (like "출석 통계" + Date Pill) */
+    .page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .page-title { margin: 0; font-size: 21px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
+    .date-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 36px; padding: 0 10px 0 11px;
+      background: var(--card); border: 1px solid var(--border-strong);
+      border-radius: 10px; color: var(--text);
+      box-shadow: 0 1px 1px rgba(15,23,42,0.03);
+    }
+    .date-pill svg { color: var(--muted); flex-shrink: 0; }
+    .date-pill select, .date-pill input[type="date"] {
+      width: auto; height: 32px; border: 0; background: transparent;
+      padding: 0 2px; font-size: 13px; font-weight: 700; color: var(--text);
+      outline: none; cursor: pointer;
+    }
+
+    /* Segmented Toggle (주간 | 월간) */
+    .seg {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border-radius: 10px; background: #eaedf3;
+    }
+    .seg-full { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .seg-btn {
+      height: 32px; padding: 0 14px; border: 0; border-radius: 8px;
+      background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn.active {
+      background: var(--card); color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Action Bar (요약 복사 · CSV · 인쇄/PDF · 카톡 이미지) */
+    .action-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      height: 42px; padding: 0 16px; border-radius: var(--radius-ctrl);
+      border: 1px solid transparent; font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: var(--card); color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover { background: var(--soft); }
+    .btn-soft { background: var(--soft); color: var(--text); }
+    .btn-soft:hover { background: var(--soft-hover); }
+    .btn-tint { background: var(--primary-soft); color: var(--primary); }
+    .btn-danger { background: var(--error-soft); color: var(--error); }
+    .btn-success { background: var(--success-soft); color: var(--success); }
+    .btn-sm { height: 36px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
+    .btn-xs { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
     .soft { background: var(--soft); border-radius: 12px; }
-    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .grid2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
 
-    .muted { color: var(--muted); font-size: 12px; }
-    .chip { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .kicker { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .muted { font-size: 12px; color: var(--muted); }
+    .blue-sub { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+
+    /* Chips & Badges */
+    .chip {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 24px; padding: 0 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
     .chip-delta { min-width: 42px; }
-    .chip-status { min-width: 60px; }
+    .chip-status { min-width: 58px; }
     .chip-blue { background: var(--primary-soft); color: var(--primary); }
     .chip-green { background: var(--success-soft); color: var(--success); }
     .chip-red { background: var(--error-soft); color: var(--error); }
     .chip-gray { background: var(--soft); color: var(--muted); }
+    .chip-warn { background: var(--warn-soft); color: var(--warn); }
 
-    .btn {
-      height: 44px; border: 0; padding: 0 16px; border-radius: 12px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      white-space: nowrap;
+    /* Crisp Statistics Data Table (Sticky 1st Col, Airy Rows, Highlighted Total) */
+    .tbl-wrap {
+      overflow-x: auto;
+      margin: 14px -18px 0;
+      border-top: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
     }
-    .btn-primary { background: var(--primary); color: var(--primary-fg); }
-    .btn-soft { background: var(--soft); color: var(--text); }
-    .btn-danger { background: var(--error-soft); color: var(--error); }
-    .btn-success { background: var(--success-soft); color: var(--success); }
-    .btn-sm { height: 34px; padding: 0 12px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    table.stat-tbl {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      font-size: 13.5px; white-space: nowrap;
+    }
+    table.stat-tbl th, table.stat-tbl td {
+      padding: 12px 12px;
+      border-bottom: 1px solid #f0f3f8;
+      text-align: right;
+    }
+    table.stat-tbl th {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: #fafbfd; padding: 10px 12px;
+    }
+    table.stat-tbl th:first-child, table.stat-tbl td:first-child {
+      position: sticky; left: 0; z-index: 2;
+      text-align: left; padding-left: 18px; padding-right: 16px;
+      background: var(--card);
+    }
+    table.stat-tbl th:first-child { background: #fafbfd; }
+    table.stat-tbl td:first-child { font-weight: 600; color: var(--text); }
+    table.stat-tbl td:last-child, table.stat-tbl th:last-child { padding-right: 18px; }
+    table.stat-tbl td.dash { color: #b6bfcc; }
+    table.stat-tbl tr.total-row td {
+      background: #f0f6ff; font-weight: 800; color: var(--text);
+      border-top: 1px solid #dbe8ff; border-bottom: 0;
+    }
+    table.stat-tbl tr.total-row td:first-child { background: #f0f6ff; }
+    table.stat-tbl tr.avg-row td {
+      background: #f8fafc; font-weight: 700; color: var(--text-sub);
+    }
+    table.stat-tbl tr.avg-row td:first-child { background: #f8fafc; }
 
+    .card-footnote {
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid #f0f3f8;
+      font-size: 12px; line-height: 1.65; color: var(--muted);
+    }
+
+    /* Share Summary Box */
+    .summary-pre {
+      margin: 0; white-space: pre-wrap; word-break: keep-all;
+      font-family: inherit; font-size: 14px; line-height: 1.75; color: var(--text);
+    }
+
+    /* Inputs & Controls */
     input, select, textarea {
       width: 100%; min-width: 0; max-width: 100%;
-      border: 1px solid var(--border); border-radius: 10px; padding: 0 12px;
-      font-size: 13px; background: var(--card); color: var(--text); font-family: inherit;
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 0 12px; font-size: 13.5px; background: var(--card); color: var(--text);
     }
-    input, select { height: 38px; }
+    input, select { height: 40px; }
     textarea { padding: 10px 12px; }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 100, 242, 0.12);
+    }
+    input:disabled, select:disabled { background: var(--soft); color: var(--muted); }
 
-    .hdr-ctrl { width: auto; height: 36px; border-radius: 10px; font-size: 12px; font-weight: 700; }
-    .pills { display: flex; gap: 6px; overflow-x: auto; }
-    .pill { height: 32px; border: 0; padding: 0 12px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; background: var(--soft); color: var(--muted); flex-shrink: 0; }
-    .pill.active { background: var(--primary); color: #fff; }
-    .pill-dark.active { background: var(--text); color: var(--bg); }
+    /* Pills & Steppers */
+    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pill {
+      height: 34px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text-sub);
+      font-size: 12.5px; font-weight: 700; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .pill-dark { border: 0; background: var(--soft); color: var(--muted); justify-content: center; }
+    .pill-dark.active { background: var(--text); color: #fff; }
+    .pill-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--success); }
+    .pill.active .pill-dot { background: #a7f3d0; }
 
-    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 14px; }
-    .sbtn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1; flex-shrink: 0; }
-    .sinp { width: 56px; height: 36px; text-align: center; padding: 0; font-size: 14px; font-weight: 700; border-radius: 10px; flex-shrink: 0; }
+    .stepper {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--soft); border-radius: 12px; padding: 10px 14px;
+    }
+    .sbtn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+      font-size: 17px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sinp {
+      width: 60px; height: 36px; text-align: center; padding: 0;
+      font-size: 15px; font-weight: 800; border-radius: 9px; flex-shrink: 0;
+    }
 
-    .bar-bg { height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 6px; }
-    .bar-fg { height: 100%; border-radius: 999px; background: var(--primary); }
+    /* Progress Bar */
+    .bar-bg { height: 7px; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 6px; }
+    .bar-fg { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.25s ease; }
 
-    .avatar { width: 40px; height: 40px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-    .list-item { width: 100%; border: 0; background: transparent; color: var(--text); padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; }
+    /* Member List */
+    .avatar {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .list-item {
+      width: 100%; border: 0; background: transparent; color: var(--text);
+      padding: 13px 18px; border-bottom: 1px solid #f0f3f8;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-align: left; cursor: pointer;
+    }
     .list-item:last-child { border-bottom: 0; }
+    .list-item:hover { background: #fafbfd; }
 
-    .toast-bar { margin-top: 10px; padding: 9px 14px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; text-align: center; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; }
-    th { background: var(--soft); color: var(--muted); font-weight: 600; }
-    @media print { .no-print { display: none !important; } }
+    /* Footer note */
+    .app-footer {
+      text-align: center; font-size: 11.5px; color: #8b95a5;
+      margin-top: 18px; padding: 0 12px; line-height: 1.55;
+    }
+
+    /* Fixed Bottom Tab Bar (Native App Feel) */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner {
+      max-width: 680px; margin: 0 auto;
+      height: var(--nav-h);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    .bnav-btn {
+      position: relative; border: 0; background: transparent;
+      color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 6px 2px 4px; font-size: 11px; font-weight: 600;
+    }
+    .bnav-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+    .bnav-btn.active { color: var(--primary); font-weight: 800; }
+    .bnav-btn.active::before {
+      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 34px; height: 3px; border-radius: 0 0 4px 4px; background: var(--primary);
+    }
+
+    @media print {
+      .no-print, .app-header, .bottom-nav, .action-bar, .seg, .app-footer { display: none !important; }
+      body { background: #fff !important; }
+      .main-wrap { padding: 0 !important; max-width: 100% !important; }
+      .card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Auth / Setup Screen (Shown when signed out or unconfigured) -->
-  <div id="authGate" class="wrap" style="padding-top:48px;padding-bottom:48px;">
-    <div class="card stack" style="text-align:center;padding:32px 24px;">
-      <div style="width:52px;height:52px;border-radius:16px;background:var(--primary);color:#fff;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;">고</div>
-      <div>
-        <h1 style="margin:0 0 6px;font-size:22px;font-weight:800;">고등부 인적자원부</h1>
-        <p id="authGateMsg" class="muted" style="font-size:13px;margin:0;">8개 부서 출결 · 인적사항 통합 관리</p>
+  <!-- Auth Gate (Shown when signed out or unauthorized) -->
+  <div id="authGate" style="max-width:440px;margin:0 auto;padding:56px 16px;">
+    <div class="card stack" style="text-align:center;padding:34px 24px;gap:16px;">
+      <div class="brand-icon" style="width:52px;height:52px;border-radius:15px;margin:0 auto;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v10"/><path d="M8.5 8h7"/><path d="M4 19.5c2.5-1.5 5.5-1.5 8 0 2.5-1.5 5.5-1.5 8 0"/>
+        </svg>
       </div>
-      <div id="authActionArea" class="stack" style="gap:10px;margin-top:6px;">
-        <button id="btnGoogleSignIn" class="btn btn-primary" style="width:100%;">
+      <div>
+        <h1 style="margin:0 0 6px;font-size:21px;font-weight:800;letter-spacing:-0.03em;">고등학교 인적자원부</h1>
+        <p id="authGateMsg" class="muted" style="font-size:13px;margin:0;">8개 부서 출결 · 인원 · 통계 통합 관리</p>
+      </div>
+      <div id="authActionArea" class="stack" style="gap:10px;margin-top:4px;">
+        <button id="btnGoogleSignIn" class="btn btn-primary" style="width:100%;height:46px;font-size:14px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.24-.92 2.29-1.97 2.99v2.48h3.18c1.86-1.71 2.94-4.23 2.94-7.21 0-.42-.04-.83-.11-1.24z"/><path d="M12.17 22c2.65 0 4.88-.88 6.51-2.38l-3.18-2.48c-.88.59-2 .94-3.33.94-2.56 0-4.73-1.73-5.51-4.05H3.38v2.56C5 19.82 8.32 22 12.17 22z"/><path d="M6.66 14.03a5.88 5.88 0 0 1 0-3.76V7.71H3.38a9.99 9.99 0 0 0 0 8.88l3.28-2.56z"/><path d="M12.17 6.22c1.44 0 2.74.5 3.76 1.47l2.82-2.82C17.04 3.27 14.82 2.3 12.17 2.3 8.32 2.3 5 4.48 3.38 7.71l3.28 2.56c.78-2.32 2.95-4.05 5.51-4.05z"/></svg>
           <span>Google 계정으로 로그인</span>
         </button>
@@ -131,78 +384,82 @@
       </div>
       <div id="unauthBlock" class="hidden stack" style="gap:10px;">
         <div class="soft" style="padding:14px;font-size:13px;">
-          <strong style="display:block;margin-bottom:4px;">접근 권한 대기 중</strong>
+          <strong style="display:block;margin-bottom:4px;">접근 권한 승인 대기 중</strong>
           <span id="unauthEmailText" class="muted"></span>
         </div>
         <p class="muted" style="margin:0;">인적자원부 부장님께 위 Gmail 주소를 전달해 권한 등록을 요청해 주세요.</p>
-        <button id="btnSignOutUnauth" class="btn btn-soft" style="width:100%;">다른 계정으로 로그인</button>
+        <button id="btnSignOutUnauth" class="btn btn-outline" style="width:100%;">다른 계정으로 로그인</button>
       </div>
     </div>
   </div>
 
   <!-- Main Authenticated App Shell -->
   <div id="appShell" class="hidden">
-    <header class="topbar no-print">
-      <div class="wrap">
-        <div class="row" style="height:36px;">
-          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-            <div style="width:32px;height:32px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;">고</div>
-            <strong style="font-size:16px;white-space:nowrap;">고등부 출결</strong>
-            <span id="rolePill" class="chip chip-blue hidden"></span>
+    <!-- Top Brand Header -->
+    <header class="app-header no-print">
+      <div class="app-header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v10"/><path d="M8.5 8h7"/><path d="M4 19.5c2.5-1.5 5.5-1.5 8 0 2.5-1.5 5.5-1.5 8 0"/>
+            </svg>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-            <select id="yearSel" class="hdr-ctrl" style="padding:0 10px;">
-              <option value="2027">2027년</option>
-              <option value="2026" selected>2026년</option>
-              <option value="2025">2025년</option>
-              <option value="2024">2024년</option>
-            </select>
-            <button id="btnOpenSettings" aria-label="설정" class="btn-soft" style="width:36px;height:36px;border-radius:10px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;">
-              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </button>
-          </div>
+          <span class="brand-title">고등학교</span>
+          <span class="brand-sub">인적자원부</span>
+          <span id="roleBadge" class="brand-badge"><span class="live-dot"></span>실시간</span>
         </div>
-
-        <div class="tabs">
-          <button data-tab="home" class="tab-btn active">홈</button>
-          <button data-tab="input" class="tab-btn">출석 입력</button>
-          <button data-tab="members" class="tab-btn">명단</button>
+        <div class="hdr-actions">
+          <select id="yearSel" class="year-select" aria-label="연도 선택">
+            <option value="2027">2027년</option>
+            <option value="2026" selected>2026년</option>
+            <option value="2025">2025년</option>
+            <option value="2024">2024년</option>
+          </select>
+          <button id="btnTopReport" class="icon-btn" title="카톡 보고서 이미지" aria-label="카톡 보고서 이미지">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+            </svg>
+          </button>
         </div>
-
-        <div id="toast" class="toast-bar hidden"></div>
+      </div>
+      <div id="toastWrap" class="toast-wrap hidden">
+        <div id="toast" class="toast-bar"></div>
       </div>
     </header>
 
-    <main class="wrap" style="padding-top:16px;padding-bottom:64px;">
+    <!-- Main Tab Views -->
+    <main class="main-wrap">
       <section id="tab-home" class="stack"></section>
       <section id="tab-input" class="stack hidden"></section>
       <section id="tab-members" class="stack hidden"></section>
+      <section id="tab-stats" class="stack hidden"></section>
+      <section id="tab-admin" class="stack hidden"></section>
 
-      <!-- Sub-page 1: KakaoTalk Executive Report (Full-width inline, zero clipping) -->
+      <!-- Sub-page 1: KakaoTalk Executive Report (Full-width inline) -->
       <section id="sub-report" class="stack hidden">
         <div class="card stack">
           <div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
-            <button id="btnCloseReport" class="btn-sm btn-soft">← 뒤로</button>
-            <strong style="font-size:16px;">카톡 보고서</strong>
-            <span style="width:52px;"></span>
+            <button id="btnCloseReport" class="btn btn-outline btn-xs">← 뒤로</button>
+            <strong style="font-size:15.5px;">카톡 보고서 만들기</strong>
+            <span style="width:54px;"></span>
           </div>
-          <div class="tabs" style="margin:0;">
-            <button data-rmode="weekly" class="tab-btn rmode-btn active" style="font-size:12px;">주간 이미지</button>
-            <button data-rmode="monthly" class="tab-btn rmode-btn" style="font-size:12px;">월간표 이미지</button>
-            <button data-rmode="text" class="tab-btn rmode-btn" style="font-size:12px;">텍스트 보고</button>
+          <div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
+            <button data-rmode="weekly" class="seg-btn rmode-btn active" style="font-size:12.5px;">주간 이미지</button>
+            <button data-rmode="monthly" class="seg-btn rmode-btn" style="font-size:12.5px;">월간표 이미지</button>
+            <button data-rmode="text" class="seg-btn rmode-btn" style="font-size:12.5px;">공식 텍스트</button>
           </div>
-          <input id="reportMemo" type="text" placeholder="특이사항 한 줄 메모 (선택 · 예: 중간고사 종료로 출석 상승)" style="width:100%;font-size:12px;" />
+          <input id="reportMemo" type="text" placeholder="특이사항 한 줄 메모 (선택 · 예: 시험기간 종료로 출석 회복)" style="font-size:12.5px;" />
           <div id="reportImgPanel" class="stack" style="gap:12px;">
             <div class="soft" style="padding:8px;">
               <img id="reportImgPreview" alt="보고서 미리보기" style="width:100%;height:auto;border-radius:8px;display:block;" />
             </div>
             <div class="grid2">
-              <button id="btnDownloadReportImg" class="btn btn-soft">이미지 저장 (PNG)</button>
+              <button id="btnDownloadReportImg" class="btn btn-outline">이미지 저장 (PNG)</button>
               <button id="btnShareReportImg" class="btn btn-primary">이미지 복사 · 공유</button>
             </div>
           </div>
           <div id="reportTextPanel" class="stack hidden" style="gap:12px;">
-            <textarea id="reportTextPreview" rows="15" style="width:100%;font-size:12px;font-family:monospace;line-height:1.55;"></textarea>
+            <textarea id="reportTextPreview" rows="15" style="font-size:12.5px;line-height:1.6;"></textarea>
             <button id="btnCopyReportText" class="btn btn-primary" style="width:100%;">보고서 텍스트 복사</button>
           </div>
         </div>
@@ -212,31 +469,31 @@
       <section id="sub-member" class="stack hidden">
         <div class="card stack">
           <div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
-            <button id="btnCloseMember" class="btn-sm btn-soft">← 뒤로</button>
-            <strong id="memberPageTitle" style="font-size:16px;">인원 정보</strong>
-            <span style="width:52px;"></span>
+            <button id="btnCloseMember" class="btn btn-outline btn-xs">← 뒤로</button>
+            <strong id="memberPageTitle" style="font-size:15.5px;">인원 정보</strong>
+            <span style="width:54px;"></span>
           </div>
           <form id="memberForm" class="stack" style="gap:12px;">
             <input type="hidden" id="mId" />
             <div class="grid2">
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">구분</label><select id="mType" style="width:100%;"><option value="student">학생</option><option value="teacher">교사</option></select></div>
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">부서</label><select id="mDept" style="width:100%;"></select></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">구분</label><select id="mType"><option value="student">학생</option><option value="teacher">교사</option></select></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">부서</label><select id="mDept"></select></div>
             </div>
             <div class="grid2">
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">이름 *</label><input id="mName" type="text" required placeholder="이름" style="width:100%;" /></div>
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">상태</label><select id="mStatus" style="width:100%;"><option value="재적">재적</option><option value="새친구">새친구</option><option value="등반완료">등반완료</option><option value="장기결석">장기결석</option><option value="졸업">졸업</option></select></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">이름 *</label><input id="mName" type="text" required placeholder="이름" /></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">상태</label><select id="mStatus"><option value="재적">재적</option><option value="새친구">새친구</option><option value="등반완료">등반완료</option><option value="장기결석">장기결석</option><option value="졸업">졸업</option></select></div>
             </div>
             <div id="stuFields" class="grid3">
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">학년</label><select id="mGrade" style="width:100%;"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div>
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">반</label><input id="mClass" type="text" placeholder="1반" style="width:100%;" /></div>
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">학교</label><input id="mSchool" type="text" placeholder="OO고" style="width:100%;" /></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">학년</label><select id="mGrade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">반</label><input id="mClass" type="text" placeholder="1반" /></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">학교</label><input id="mSchool" type="text" placeholder="OO고" /></div>
             </div>
             <div id="tchFields" class="grid2 hidden">
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">직분</label><input id="mRoleTitle" type="text" placeholder="부장 / 집사" style="width:100%;" /></div>
-              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">담당</label><input id="mAssigned" type="text" placeholder="1반 담임" style="width:100%;" /></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">직분</label><input id="mRoleTitle" type="text" placeholder="부장 / 집사" /></div>
+              <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">담당</label><input id="mAssigned" type="text" placeholder="1반 담임" /></div>
             </div>
-            <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">연락처</label><input id="mPhone" type="text" placeholder="010-0000-0000" style="width:100%;" /></div>
-            <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">메모 (보호자 · 심방 내용)</label><textarea id="mNote" rows="2" placeholder="메모 입력" style="width:100%;"></textarea></div>
+            <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">연락처</label><input id="mPhone" type="text" placeholder="010-0000-0000" /></div>
+            <div><label class="muted" style="display:block;margin-bottom:4px;font-weight:600;">메모 (보호자 · 심방 내용)</label><textarea id="mNote" rows="2" placeholder="메모 입력"></textarea></div>
             <div style="display:flex;gap:8px;padding-top:4px;">
               <button type="button" id="btnDelMem" class="btn btn-danger hidden">삭제</button>
               <button type="button" id="btnGradMem" class="btn btn-success hidden">등반완료</button>
@@ -246,73 +503,36 @@
         </div>
       </section>
 
-      <!-- Sub-page 3: Settings, Staff Permissions & Admin Tools -->
-      <section id="sub-settings" class="stack hidden">
-        <div class="card stack">
-          <div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
-            <button id="btnCloseSettings" class="btn-sm btn-soft">← 뒤로</button>
-            <strong style="font-size:16px;">설정 · 권한 · 관리</strong>
-            <span style="width:52px;"></span>
-          </div>
-
-          <!-- Current Signed-In Account -->
-          <div class="soft row" style="padding:12px 14px;">
-            <div style="min-width:0;">
-              <div id="curUserName" style="font-weight:700;font-size:14px;"></div>
-              <div id="curUserEmail" class="muted"></div>
-            </div>
-            <button id="btnSignOut" class="btn-sm btn-danger">로그아웃</button>
-          </div>
-
-          <!-- Admin-Only: Staff Permissions Manager (8 Depts + Pastors) -->
-          <div id="staffManagerBlock" class="stack hidden" style="gap:10px;padding-top:12px;border-top:1px solid var(--border);">
-            <strong style="font-size:14px;">부서 담당자 · 교역자 권한 관리</strong>
-            <form id="addStaffForm" class="stack" style="gap:8px;">
-              <input id="stEmail" type="email" required placeholder="담당자 Gmail 주소 (예: name@gmail.com)" />
-              <div class="grid2">
-                <input id="stName" type="text" required placeholder="이름 (예: 홍길동 부장)" />
-                <select id="stRole">
-                  <option value="dept">부서 담당자</option>
-                  <option value="pastor">담당 교역자</option>
-                </select>
-              </div>
-              <select id="stDept"></select>
-              <button type="submit" class="btn btn-primary" style="height:40px;font-size:13px;">권한 추가 / 수정</button>
-            </form>
-            <div id="staffListBox" class="stack" style="gap:6px;"></div>
-          </div>
-
-          <!-- Export & Admin Utilities -->
-          <div class="stack" style="gap:8px;padding-top:12px;border-top:1px solid var(--border);">
-            <strong style="font-size:14px;">엑셀 · 데이터 관리</strong>
-            <button id="btnSeedSample" class="btn btn-primary hidden" style="height:42px;font-size:13px;">2026~2027 초기 출석 데이터 채우기</button>
-            <div class="grid2">
-              <button id="btnExpAtt" class="btn btn-soft" style="height:40px;font-size:13px;">출석 엑셀 저장</button>
-              <button id="btnExpMem" class="btn btn-soft" style="height:40px;font-size:13px;">명단 엑셀 저장</button>
-            </div>
-            <button id="btnPromoteYear" class="btn chip-blue hidden" style="height:40px;font-size:13px;">연말 학년 일괄 진급 (1→2→3→졸업)</button>
-          </div>
-
-          <!-- Year Metadata Editor (Collapsible to keep Settings crisp) -->
-          <details id="metaBlock" style="padding-top:12px;border-top:1px solid var(--border);">
-            <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;">
-              <span id="metaTitle">부서별 재적 설정</span>
-              <span class="muted" style="font-weight:600;">펼쳐서 수정 ▾</span>
-            </summary>
-            <div class="stack" style="gap:10px;margin-top:12px;">
-              <div class="row">
-                <span class="muted">재적 인원 수정 후 저장해 주세요</span>
-                <button id="btnSaveMeta" class="btn-sm chip-blue hidden">재적 저장</button>
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 68px 68px;gap:8px;padding:0 4px;" class="muted">
-                <span>부서</span><span style="text-align:right;">학생</span><span style="text-align:right;">교사</span>
-              </div>
-              <div id="metaList" class="stack" style="gap:6px;"></div>
-            </div>
-          </details>
-        </div>
-      </section>
+      <footer class="app-footer no-print">
+        Firebase Firestore 실시간 저장 · 서울 리전 · 권한별 보안 규칙 적용됨
+      </footer>
     </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation Bar -->
+    <nav class="bottom-nav no-print" aria-label="하단 메뉴">
+      <div class="bottom-nav-inner">
+        <button data-tab="home" class="bnav-btn active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>홈</span>
+        </button>
+        <button data-tab="input" class="bnav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>출결 입력</span>
+        </button>
+        <button data-tab="members" class="bnav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>인원</span>
+        </button>
+        <button data-tab="stats" class="bnav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg>
+          <span>통계</span>
+        </button>
+        <button data-tab="admin" class="bnav-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>권한 승인</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
 <script type="module">
@@ -334,8 +554,8 @@ const DEPTS = [
   { id: '2-3',     short: '2-3부',     hasStu: true,  svc: '3부', grades: ['2-3'] },
   { id: '3-2',     short: '3-2부',     hasStu: true,  svc: '2부', grades: ['3-2'] },
   { id: '3-3',     short: '3-3부',     hasStu: true,  svc: '3부', grades: ['3-3'] },
-  { id: '스탭',    short: '스탭',      hasStu: false, svc: null,  grades: [] },
-  { id: '본부',    short: '본부',      hasStu: false, svc: null,  grades: [] }
+  { id: '스탭',    short: '스태프',     hasStu: false, svc: null,  grades: [] },
+  { id: '본부',    short: '본부',       hasStu: false, svc: null,  grades: [] }
 ];
 const STU_DEPTS = DEPTS.filter(d => d.hasStu);
 const GRADE_KEYS = ['1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3'];
@@ -353,20 +573,51 @@ const DEFAULT_META_2026 = {
 function deptLabel(id) { const f = DEPTS.find(d => d.id === id); return f ? f.short : id; }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+function pct1(a, b) { return b ? ((a / b) * 100).toFixed(1) : '0.0'; }
 function fmtKr(iso) { const p = iso.split('-'); return `${Number(p[1])}월 ${Number(p[2])}일`; }
+function fmtFullKr(iso) {
+  const p = iso.split('-');
+  const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  const wd = ['일','월','화','수','목','금','토'][d.getDay()] || '일';
+  return `${p[0]}년 ${Number(p[1])}월 ${Number(p[2])}일 (${wd})`;
+}
 function fmtShort(iso) { const p = iso.split('-'); return `${Number(p[1])}/${Number(p[2])}`; }
 function diffBadge(n) {
   const cls = n > 0 ? 'chip-green' : n < 0 ? 'chip-red' : 'chip-gray';
   return `<span class="chip chip-delta ${cls} tabular">${n > 0 ? '+' + n : n}</span>`;
 }
 function toast(msg) {
+  const wrap = document.getElementById('toastWrap');
   const el = document.getElementById('toast');
-  if (!el) return;
+  if (!el || !wrap) return;
   el.textContent = msg;
-  el.classList.remove('hidden');
+  wrap.classList.remove('hidden');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+  toast._t = setTimeout(() => wrap.classList.add('hidden'), 2600);
 }
+function copyText(txt, msg = '클립보드에 복사했어요') {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast(msg)).catch(() => fallbackCopy(txt, msg));
+  } else fallbackCopy(txt, msg);
+}
+function fallbackCopy(txt, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(msg); } catch { toast('복사에 실패했어요'); }
+  document.body.removeChild(ta);
+}
+function downloadCsv(name, rows) {
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = name; a.click();
+}
+
+const ICO_CAL = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+const ICO_COPY = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const ICO_DL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+const ICO_IMG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
 
 // Structured Firestore Error Logger
 function handleFirestoreError(error, operationType, path) {
@@ -396,7 +647,6 @@ if (!isConfigured) {
   db = getFirestore(app);
 }
 
-// Normalize 127.0.0.1 to localhost for Firebase Auth
 const standaloneUrl = new URL(window.location.href);
 if (standaloneUrl.hostname === '127.0.0.1') {
   standaloneUrl.hostname = 'localhost';
@@ -405,9 +655,9 @@ if (standaloneUrl.hostname === '127.0.0.1') {
 
 // Runtime App State
 let currentUser = null;
-let userProfile = { role: 'guest', deptId: '', name: '' }; // role: 'admin' | 'pastor' | 'dept'
-let yearMetaMap = {};      // { '2026': { '1,2,3-1': {...}, ... } }
-let rawAttendanceDocs = []; // array of attendance docs for current year
+let userProfile = { role: 'guest', deptId: '', name: '' };
+let yearMetaMap = {};
+let rawAttendanceDocs = [];
 let membersList = [];
 let staffRolesList = [];
 let unsubs = [];
@@ -415,7 +665,8 @@ let unsubs = [];
 let activeTab = 'home';
 let year = '2026';
 let weekDate = '';
-let showFullTable = false;
+let statsMode = 'weekly'; // 'weekly' | 'monthly'
+let statsMonth = '';
 let showAllWeeksChart = false;
 let inputDept = '1,2,3-1';
 let showExtraInput = false;
@@ -454,7 +705,6 @@ async function resolveUserRole(fbUser) {
 function subscribeFirestore() {
   clearListeners();
 
-  // 1. Year Metadata
   unsubs.push(onSnapshot(
     collection(db, 'yearMeta'),
     snap => {
@@ -465,10 +715,8 @@ function subscribeFirestore() {
     err => handleFirestoreError(err, 'list', 'yearMeta')
   ));
 
-  // 2. Attendance for Selected Year
   subscribeYearAttendance();
 
-  // 3. Members (Dept-scoped query for dept leaders so firestore.rules match!)
   const memQ = myDept()
     ? query(collection(db, 'members'), where('dept', '==', myDept()))
     : collection(db, 'members');
@@ -482,13 +730,12 @@ function subscribeFirestore() {
     err => handleFirestoreError(err, 'list', 'members')
   ));
 
-  // 4. Staff Roles (Admin Only)
   if (isAdmin()) {
     unsubs.push(onSnapshot(
       collection(db, 'staffRoles'),
       snap => {
         staffRolesList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (!document.getElementById('sub-settings').classList.contains('hidden')) renderStaffList();
+        if (activeTab === 'admin') renderAdmin();
       },
       err => handleFirestoreError(err, 'list', 'staffRoles')
     ));
@@ -511,7 +758,7 @@ function subscribeYearAttendance() {
   unsubs.push(unsubAtt);
 }
 
-// Aggregate per-department attendance documents into weekly summaries
+// Aggregate per-department attendance documents into weekly summaries (with submitted tracker)
 function getWeeksForYear() {
   const byDate = {};
   rawAttendanceDocs.forEach(docData => {
@@ -520,11 +767,12 @@ function getWeeksForYear() {
     if (!byDate[dt]) {
       const depts = {};
       DEPTS.forEach(d => { depts[d.id] = { student: 0, teacher: 0, newFriend: 0, graduated: 0, lostSheep: 0 }; });
-      byDate[dt] = { date: dt, grades: {}, depts };
+      byDate[dt] = { date: dt, grades: {}, depts, submitted: {} };
     }
     const wk = byDate[dt];
     if (docData.grades) Object.assign(wk.grades, docData.grades);
     if (docData.deptId) {
+      wk.submitted[docData.deptId] = true;
       wk.depts[docData.deptId] = {
         student: Number(docData.student || 0),
         teacher: Number(docData.teacher || 0),
@@ -545,7 +793,8 @@ function totals(w) {
     student += Number(r.student || 0); teacher += Number(r.teacher || 0);
     newFriend += Number(r.newFriend || 0); graduated += Number(r.graduated || 0); lostSheep += Number(r.lostSheep || 0);
   });
-  return { student, teacher, all: student + teacher, newFriend, graduated, lostSheep };
+  const submittedCount = DEPTS.filter(d => w.submitted && w.submitted[d.id]).length;
+  return { student, teacher, all: student + teacher, newFriend, graduated, lostSheep, submittedCount };
 }
 function regTotals() {
   const m = getYearMeta();
@@ -560,6 +809,44 @@ function svcCount(w, s) {
   return (g['1-3']||0) + (g['2-3']||0) + (g['3-3']||0);
 }
 function grCount(w, n) { const g = w.grades || {}; return (g[n+'-1']||0) + (g[n+'-2']||0) + (g[n+'-3']||0); }
+
+async function seedInitialData() {
+  if (!confirm('2026년 9~10월 실제 출석 자료와 2027년 부서 설정을 Firestore에 저장할까요?')) return;
+  const batch = writeBatch(db);
+  const now = Timestamp.now(), by = currentUser.email || '';
+  batch.set(doc(db, 'yearMeta', '2026'), { year: '2026', departments: DEFAULT_META_2026, updatedBy: by, updatedAt: now });
+  batch.set(doc(db, 'yearMeta', '2027'), { year: '2027', departments: DEFAULT_META_2026, updatedBy: by, updatedAt: now });
+
+  const seedWeeks = [
+    ['2026-09-06', {'1-1':22,'1-2':32,'1-3':40,'2-1':17,'2-2':28,'2-3':41,'3-1':17,'3-2':33,'3-3':34}, {'1,2,3-1':23,'1,2-2':35,'1-3':17,'2-3':20,'3-2':23,'3-3':43,'스탭':24,'본부':9}, {'2-3':2}],
+    ['2026-09-13', {'1-1':23,'1-2':38,'1-3':49,'2-1':18,'2-2':33,'2-3':35,'3-1':17,'3-2':28,'3-3':37}, {'1,2,3-1':23,'1,2-2':35,'1-3':15,'2-3':19,'3-2':26,'3-3':38,'스탭':24,'본부':9}, {'1-3':2,'2-3':1}],
+    ['2026-09-20', {'1-1':22,'1-2':39,'1-3':43,'2-1':19,'2-2':34,'2-3':36,'3-1':17,'3-2':31,'3-3':37}, {'1,2,3-1':26,'1,2-2':35,'1-3':16,'2-3':17,'3-2':21,'3-3':43,'스탭':25,'본부':8}, {'2-3':1,'3-2':1}],
+    ['2026-10-04', {'1-1':25,'1-2':33,'1-3':35,'2-1':20,'2-2':30,'2-3':39,'3-1':18,'3-2':25,'3-3':34}, {'1,2,3-1':25,'1,2-2':35,'1-3':16,'2-3':19,'3-2':27,'3-3':45,'스탭':24,'본부':9}, {'1,2,3-1':3}],
+    ['2026-10-11', {'1-1':24,'1-2':32,'1-3':47,'2-1':18,'2-2':29,'2-3':34,'3-1':18,'3-2':29,'3-3':37}, {'1,2,3-1':24,'1,2-2':34,'1-3':16,'2-3':19,'3-2':25,'3-3':45,'스탭':24,'본부':9}, {}],
+    ['2026-10-18', {'1-1':22,'1-2':33,'1-3':46,'2-1':18,'2-2':29,'2-3':37,'3-1':17,'3-2':24,'3-3':35}, {'1,2,3-1':23,'1,2-2':32,'1-3':16,'2-3':18,'3-2':21,'3-3':44,'스탭':25,'본부':9}, {'1-3':1}],
+    ['2026-10-25', {'1-1':26,'1-2':34,'1-3':50,'2-1':21,'2-2':29,'2-3':39,'3-1':19,'3-2':30,'3-3':38}, {'1,2,3-1':22,'1,2-2':34,'1-3':17,'2-3':20,'3-2':22,'3-3':44,'스탭':25,'본부':9}, {'1-3':3,'2-3':2}]
+  ];
+  seedWeeks.forEach(([dt, grAll, tchAll, nfAll]) => {
+    DEPTS.forEach(dp => {
+      const grades = {}; let s = 0;
+      if (dp.hasStu) dp.grades.forEach(g => { grades[g] = grAll[g] || 0; s += grades[g]; });
+      batch.set(doc(db, 'attendance', `${dt}__${dp.id}`), {
+        date: dt, year: dt.slice(0,4), deptId: dp.id, grades,
+        student: dp.hasStu ? s : 0, teacher: tchAll[dp.id] || 0, newFriend: dp.hasStu ? (nfAll[dp.id] || 0) : 0,
+        graduated: 0, lostSheep: 0, updatedBy: by, updatedAt: now
+      });
+    });
+  });
+  try {
+    await batch.commit();
+    year = '2026'; document.getElementById('yearSel').value = '2026';
+    subscribeYearAttendance();
+    setTab('stats');
+    toast('2026~2027 초기 데이터를 Firestore에 저장했어요!');
+  } catch (err) {
+    handleFirestoreError(err, 'write', 'seed');
+  }
+}
 
 if (auth) {
   onAuthStateChanged(auth, async user => {
@@ -584,12 +871,11 @@ if (auth) {
     }
 
     userProfile = prof;
-    if (myDept()) inputDept = myDept();
+    if (prof.role === 'dept') inputDept = prof.deptId;
     document.getElementById('authGate').classList.add('hidden');
     document.getElementById('appShell').classList.remove('hidden');
-    const pill = document.getElementById('rolePill');
-    if (isAdmin()) pill.classList.add('hidden');
-    else { pill.classList.remove('hidden'); pill.textContent = isPastor() ? '교역자' : deptLabel(myDept()); }
+    const rb = document.getElementById('roleBadge');
+    rb.innerHTML = `<span class="live-dot"></span>${isAdmin() ? '실시간' : isPastor() ? '교역자' : esc(deptLabel(myDept()))}`;
     subscribeFirestore();
     setTab('home');
   });
@@ -606,21 +892,21 @@ document.getElementById('btnGoogleSignIn').onclick = async () => {
   }
 };
 document.getElementById('btnSignOutUnauth').onclick = () => auth && signOut(auth);
-document.getElementById('btnSignOut').onclick = () => auth && signOut(auth);
 
 // ============================================================
-// 3. NAVIGATION (ZERO FIXED MODALS)
+// 3. NAVIGATION (5-TAB BOTTOM BAR + INLINE SUB-PAGES)
 // ============================================================
-const SUB_PAGES = ['sub-report', 'sub-member', 'sub-settings'];
+const MAIN_TABS = ['home', 'input', 'members', 'stats', 'admin'];
+const SUB_PAGES = ['sub-report', 'sub-member'];
 
 function showSubPage(id) {
-  ['tab-home','tab-input','tab-members'].forEach(t => document.getElementById(t).classList.add('hidden'));
+  MAIN_TABS.forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
   SUB_PAGES.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
   window.scrollTo(0, 0);
 }
 function closeSubPages() {
   SUB_PAGES.forEach(s => document.getElementById(s).classList.add('hidden'));
-  ['home','input','members'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab));
+  MAIN_TABS.forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== activeTab));
   render();
   window.scrollTo(0, 0);
 }
@@ -628,7 +914,7 @@ function setTab(t) {
   activeTab = t;
   SUB_PAGES.forEach(s => document.getElementById(s).classList.add('hidden'));
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === t));
-  ['home','input','members'].forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
+  MAIN_TABS.forEach(k => document.getElementById('tab-' + k).classList.toggle('hidden', k !== t));
   render();
   window.scrollTo(0, 0);
 }
@@ -636,7 +922,26 @@ function render() {
   if (!currentUser) return;
   if (activeTab === 'home') renderHome();
   else if (activeTab === 'input') renderInput();
-  else renderMembers();
+  else if (activeTab === 'members') renderMembers();
+  else if (activeTab === 'stats') renderStats();
+  else renderAdmin();
+}
+
+function renderEmptyCard(title) {
+  return `
+    <div class="page-head"><h1 class="page-title">${title}</h1></div>
+    <div class="card stack" style="text-align:center;padding:38px 20px;gap:14px;">
+      <strong style="font-size:17px;">${year}년 출석 기록이 아직 없어요</strong>
+      <span class="muted" style="line-height:1.65;">아래 버튼을 한 번 누르면 2026년 실제 출석 자료와 8개 부서 틀이<br/>실시간 DB에 저장되고 대시보드와 통계표가 바로 열립니다.</span>
+      <div class="stack" style="gap:8px;max-width:300px;margin:4px auto 0;width:100%;">
+        ${isAdmin() ? `<button class="btn btn-primary btn-empty-seed" style="width:100%;">2026~2027 초기 데이터 불러오기</button>` : ''}
+        ${!isPastor() ? `<button class="btn btn-outline btn-empty-input" style="width:100%;">직접 첫 출석 입력하기</button>` : ''}
+      </div>
+    </div>`;
+}
+function bindEmptyButtons(el) {
+  const b1 = el.querySelector('.btn-empty-seed'); if (b1) b1.onclick = seedInitialData;
+  const b2 = el.querySelector('.btn-empty-input'); if (b2) b2.onclick = () => setTab('input');
 }
 
 // ============================================================
@@ -647,17 +952,8 @@ function renderHome() {
   const weeks = getWeeksForYear(), meta = getYearMeta(), reg = regTotals();
 
   if (!weeks.length) {
-    el.innerHTML = `
-      <div class="card stack" style="text-align:center;padding:36px 20px;gap:14px;">
-        <strong style="font-size:17px;">${year}년 출석 기록이 아직 없어요</strong>
-        <span class="muted" style="line-height:1.6;">아래 버튼을 한 번 누르면 2026년 실제 출석 자료와 8개 부서 틀이<br/>실시간 DB에 저장되고 대시보드가 바로 열립니다.</span>
-        <div class="stack" style="gap:8px;max-width:320px;margin:4px auto 0;width:100%;">
-          ${isAdmin() ? `<button class="btn btn-primary" id="btnEmptySeed" style="width:100%;">2026~2027 초기 데이터 불러오기</button>` : ''}
-          ${!isPastor() ? `<button class="btn btn-soft" id="btnEmptyInput" style="width:100%;">직접 첫 출석 입력하기</button>` : ''}
-        </div>
-      </div>`;
-    const b1 = document.getElementById('btnEmptyInput'); if (b1) b1.onclick = () => setTab('input');
-    const b2 = document.getElementById('btnEmptySeed'); if (b2) b2.onclick = () => document.getElementById('btnSeedSample').click();
+    el.innerHTML = renderEmptyCard('출석 현황');
+    bindEmptyButtons(el);
     return;
   }
 
@@ -671,106 +967,141 @@ function renderHome() {
   const chartWeeks = showAllWeeksChart ? weeks : weeks.slice(-6);
 
   el.innerHTML = `
+    <div class="page-head">
+      <h1 class="page-title">출석 현황</h1>
+      <div class="date-pill">
+        ${ICO_CAL}
+        <select id="homeWeekSel" aria-label="주일 선택">
+          ${weeks.slice().reverse().map(x => `<option value="${x.date}" ${x.date===weekDate?'selected':''}>${fmtFullKr(x.date)}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <!-- Hero Summary Card -->
     <div class="card stack" style="gap:16px;">
       <div class="row">
-        <select id="homeWeekSel" class="hdr-ctrl" style="padding:0 12px;">
-          ${weeks.slice().reverse().map(x => `<option value="${x.date}" ${x.date===weekDate?'selected':''}>${fmtKr(x.date)} 주일</option>`).join('')}
-        </select>
-        <span class="muted tabular">전체 ${t.all}명 · ${pct(t.all, reg.allReg)}%</span>
+        <div>
+          <div class="kicker">고등학교 인적자원부 · 주간 요약</div>
+          <div class="blue-sub tabular" style="margin-top:2px;">제출 ${t.submittedCount}/8개 부서 · 전체 출석 ${t.all}명</div>
+        </div>
+        <span class="chip ${t.submittedCount===8?'chip-green':'chip-blue'} tabular">${pct(t.all, reg.allReg)}%</span>
       </div>
 
-      <div>
-        <div class="muted" style="font-weight:600;margin-bottom:4px;">학생 출석</div>
-        <div class="row">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span class="tabular" style="font-size:36px;font-weight:800;line-height:1;">${t.student}<span style="font-size:15px;font-weight:500;color:var(--muted);margin-left:3px;">명</span></span>
+      <div class="row" style="align-items:flex-end;">
+        <div>
+          <div class="muted" style="font-weight:600;margin-bottom:2px;">학생 출석</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="tabular" style="font-size:34px;font-weight:800;line-height:1;letter-spacing:-0.03em;">${t.student}<span style="font-size:15px;font-weight:600;color:var(--muted);margin-left:2px;">명</span></span>
             ${pt ? diffBadge(diffStu) : ''}
           </div>
-          <div class="muted tabular" style="text-align:right;">
-            <div>재적 ${reg.studentReg}명</div>
-            <strong style="color:var(--text);">출석률 ${pct(t.student, reg.studentReg)}%</strong>
-          </div>
+        </div>
+        <div class="muted tabular" style="text-align:right;line-height:1.55;">
+          <div>학생 재적 ${reg.studentReg}명</div>
+          <strong style="color:var(--text);">출석률 ${pct1(t.student, reg.studentReg)}%</strong>
         </div>
       </div>
 
-      <div class="grid2">
-        <div class="soft" style="padding:12px 14px;">
-          <div class="muted">교사 · 스탭</div>
-          <div class="row tabular" style="margin-top:4px;align-items:baseline;"><strong style="font-size:18px;">${t.teacher}명</strong><span class="muted">${pct(t.teacher, reg.teacherReg)}%</span></div>
+      <div class="grid3">
+        <div class="soft" style="padding:11px 12px;">
+          <div class="muted">교사·스태프</div>
+          <div class="tabular" style="margin-top:3px;font-size:16px;font-weight:800;">${t.teacher}명</div>
+          <div class="muted tabular">${pct(t.teacher, reg.teacherReg)}%</div>
         </div>
-        <div class="soft" style="padding:12px 14px;">
+        <div class="soft" style="padding:11px 12px;">
           <div class="muted">새친구</div>
-          <div class="row tabular" style="margin-top:4px;align-items:baseline;"><strong style="font-size:18px;">${t.newFriend}명</strong><span class="muted">누적 ${cumNew}명</span></div>
+          <div class="tabular" style="margin-top:3px;font-size:16px;font-weight:800;color:var(--primary);">${t.newFriend}명</div>
+          <div class="muted tabular">누적 ${cumNew}명</div>
+        </div>
+        <div class="soft" style="padding:11px 12px;">
+          <div class="muted">등반</div>
+          <div class="tabular" style="margin-top:3px;font-size:16px;font-weight:800;">${t.graduated}명</div>
+          <div class="muted tabular">결석 ${t.lostSheep}명</div>
         </div>
       </div>
 
       <div class="grid2 no-print">
-        <button id="btnOpenReport" class="btn btn-soft">카톡 보고서</button>
-        ${!isPastor() ? `<button id="btnGoInput" class="btn btn-primary">출석 입력</button>` : `<button onclick="window.print()" class="btn btn-primary">인쇄 · PDF</button>`}
+        <button id="btnOpenReport" class="btn btn-outline">${ICO_IMG}카톡 보고서</button>
+        ${!isPastor() ? `<button id="btnGoInput" class="btn btn-primary">출결 입력</button>` : `<button id="btnGoStats" class="btn btn-primary">출석 통계</button>`}
       </div>
     </div>
 
-    <div class="card stack" style="gap:12px;">
+    <!-- Submission Status Card -->
+    <div class="card stack" style="gap:10px;">
       <div class="row">
-        <strong>학생 출석 추이</strong>
-        ${weeks.length > 6 ? `<button id="btnRng" class="btn-sm" style="background:transparent;color:var(--primary);padding:0;">${showAllWeeksChart ? '최근 6주만' : `전체 ${weeks.length}주`}</button>` : `<span class="muted">점을 눌러 주차 선택</span>`}
+        <strong style="font-size:14.5px;">부서별 제출 현황</strong>
+        <span class="muted tabular">${t.submittedCount} / 8 완료</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${DEPTS.map(d => {
+          const ok = w.submitted && w.submitted[d.id];
+          return `<button data-jdept="${d.id}" class="chip ${ok ? 'chip-green' : 'chip-gray'}" style="border:0;cursor:pointer;height:28px;padding:0 10px;">
+            ${ok ? '✓' : '·'} ${d.short}
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Weekly Trend Chart Card -->
+    <div class="card stack" style="gap:10px;">
+      <div class="row">
+        <strong style="font-size:14.5px;">학생 출석 추이</strong>
+        ${weeks.length > 6 ? `<button id="btnRng" class="btn btn-xs btn-tint">${showAllWeeksChart ? '최근 6주' : `전체 ${weeks.length}주`}</button>` : `<span class="muted">점을 눌러 주차 선택</span>`}
       </div>
       <div class="${showAllWeeksChart ? 'no-scrollbar' : ''}" style="${showAllWeeksChart ? 'overflow-x:auto;' : ''}">
         ${renderChartSvg(chartWeeks, weekDate, showAllWeeksChart)}
       </div>
     </div>
 
-    <div class="card stack" style="gap:14px;">
-      <div class="row"><strong>부서별 출석</strong><span class="muted">학생 · 전주대비</span></div>
+    <!-- Dept Breakdown Card -->
+    <div class="card stack" style="gap:13px;">
+      <div class="row">
+        <strong style="font-size:14.5px;">부서별 학생 출석</strong>
+        <button id="btnSeeStats" class="btn btn-xs btn-soft">전체 표 보기 →</button>
+      </div>
       ${STU_DEPTS.map(d => {
         const cur = Number(w.depts[d.id]?.student || 0), prv = prev ? Number(prev.depts[d.id]?.student || 0) : cur;
         return `<div data-jdept="${d.id}" style="cursor:pointer;">
           <div class="row">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <strong style="width:76px;flex-shrink:0;">${d.short}</strong>
-              <span class="muted">${esc(meta[d.id]?.head || '')}</span>
+              <strong style="width:74px;flex-shrink:0;font-size:13.5px;">${d.short}</strong>
+              <span class="muted">${esc(meta[d.id]?.place || '')}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-              <strong class="tabular" style="width:48px;text-align:right;">${cur}명</strong>
+              <strong class="tabular" style="width:46px;text-align:right;">${cur}명</strong>
               ${prev ? diffBadge(cur - prv) : ''}
             </div>
           </div>
           <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((cur / maxDeptStu) * 100)}%"></div></div>
         </div>`;
       }).join('')}
-      <div class="grid2" style="padding-top:12px;border-top:1px solid var(--border);">
-        <div class="soft row" style="padding:10px 14px;"><span class="muted" style="font-weight:600;">스탭</span><strong class="tabular">${w.depts['스탭']?.teacher || 0}명</strong></div>
+      <div class="grid2" style="padding-top:10px;border-top:1px solid var(--border);">
+        <div class="soft row" style="padding:10px 14px;"><span class="muted" style="font-weight:600;">스태프</span><strong class="tabular">${w.depts['스탭']?.teacher || 0}명</strong></div>
         <div class="soft row" style="padding:10px 14px;"><span class="muted" style="font-weight:600;">본부</span><strong class="tabular">${w.depts['본부']?.teacher || 0}명</strong></div>
       </div>
     </div>
 
+    <!-- Service Time & Grade Split -->
     <div class="grid2">
-      <div class="card stack" style="gap:10px;">
-        <strong>예배 시간별</strong>
+      <div class="card stack" style="gap:10px;padding:16px;">
+        <strong style="font-size:14px;">예배 시간별</strong>
         <div class="grid3" style="text-align:center;">
           ${['1부','2부','3부'].map(s => `<div class="soft" style="padding:10px 4px;"><div class="muted">${s}</div><div class="tabular" style="font-weight:800;font-size:15px;">${svcCount(w,s)}</div><div class="muted tabular">${pct(svcCount(w,s),t.student)}%</div></div>`).join('')}
         </div>
       </div>
-      <div class="card stack" style="gap:10px;">
-        <strong>학년별</strong>
+      <div class="card stack" style="gap:10px;padding:16px;">
+        <strong style="font-size:14px;">학년별</strong>
         <div class="grid3" style="text-align:center;">
           ${[1,2,3].map(g => `<div class="soft" style="padding:10px 4px;"><div class="muted">${g}학년</div><div class="tabular" style="font-weight:800;font-size:15px;">${grCount(w,g)}</div><div class="muted tabular">${pct(grCount(w,g),t.student)}%</div></div>`).join('')}
         </div>
       </div>
-    </div>
-
-    <div class="card" style="padding:0;overflow:hidden;">
-      <button id="btnToggleTbl" class="list-item" style="font-weight:700;">
-        <span>${Number(weekDate.split('-')[1])}월 출석표 전체 보기</span><span class="muted">${showFullTable ? '접기 ▲' : '펼치기 ▼'}</span>
-      </button>
-      ${showFullTable ? renderMonthlyTableHtml(weeks, weekDate.slice(0, 7), reg) : ''}
     </div>`;
 
   document.getElementById('homeWeekSel').onchange = e => { weekDate = e.target.value; renderHome(); };
   document.getElementById('btnOpenReport').onclick = openReportPage;
   const gi = document.getElementById('btnGoInput'); if (gi) gi.onclick = () => setTab('input');
+  const gs = document.getElementById('btnGoStats'); if (gs) gs.onclick = () => setTab('stats');
+  document.getElementById('btnSeeStats').onclick = () => setTab('stats');
   const rng = document.getElementById('btnRng'); if (rng) rng.onclick = () => { showAllWeeksChart = !showAllWeeksChart; renderHome(); };
-  document.getElementById('btnToggleTbl').onclick = () => { showFullTable = !showFullTable; renderHome(); };
   el.querySelectorAll('[data-pw]').forEach(g => { g.onclick = () => { weekDate = g.getAttribute('data-pw'); renderHome(); }; });
   if (!isPastor()) {
     el.querySelectorAll('[data-jdept]').forEach(r => {
@@ -784,8 +1115,8 @@ function renderHome() {
 }
 
 function renderChartSvg(weeks, actDate, wide) {
-  const W = wide ? Math.max(480, weeks.length * 54 + 48) : 340, H = 180;
-  const pL = 28, pR = 28, pT = 32, pB = 34;
+  const W = wide ? Math.max(480, weeks.length * 54 + 48) : 340, H = 174;
+  const pL = 28, pR = 28, pT = 30, pB = 32;
   const vals = weeks.map(w => totals(w).student);
   const minV = Math.max(0, Math.min(...vals) - 20), maxV = Math.max(...vals) + 20, span = Math.max(30, maxV - minV);
   const xAt = i => weeks.length === 1 ? W / 2 : pL + (i / (weeks.length - 1)) * (W - pL - pR);
@@ -801,42 +1132,27 @@ function renderChartSvg(weeks, actDate, wide) {
   return `
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;${wide?'min-width:460px;':''}height:auto;display:block;">
       <line x1="${pL}" y1="${baseY}" x2="${W-pR}" y2="${baseY}" stroke="var(--border)" />
-      <path d="${area}" fill="var(--primary)" opacity="0.14" />
+      <path d="${area}" fill="var(--primary)" opacity="0.12" />
       <path d="${d}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" />
       ${weeks.map((w, i) => {
         const x = xAt(i), y = yAt(vals[i]), act = w.date === actDate;
         return `<g data-pw="${w.date}" style="cursor:pointer;">
           <circle cx="${x}" cy="${y}" r="14" fill="transparent" />
-          <circle cx="${x}" cy="${y}" r="${act?5.5:3.5}" fill="${act?'var(--primary)':'var(--card)'}" stroke="var(--primary)" stroke-width="2.5" />
-          <text x="${x}" y="${y-12}" text-anchor="middle" font-size="12" font-weight="${act?700:500}" fill="${act?'var(--primary)':'var(--text)'}">${vals[i]}</text>
-          <text x="${x}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="${act?700:400}" fill="${act?'var(--primary)':'var(--muted)'}">${fmtShort(w.date)}</text>
+          <circle cx="${x}" cy="${y}" r="${act?5.5:3.5}" fill="${act?'var(--primary)':'var(--card)'}" stroke="var(--primary)" stroke-width="2.4" />
+          <text x="${x}" y="${y-11}" text-anchor="middle" font-size="11.5" font-weight="${act?800:600}" fill="${act?'var(--primary)':'var(--text)'}">${vals[i]}</text>
+          <text x="${x}" y="${H-9}" text-anchor="middle" font-size="11.5" font-weight="${act?700:500}" fill="${act?'var(--primary)':'var(--muted)'}">${fmtShort(w.date)}</text>
         </g>`;
       }).join('')}
     </svg>`;
 }
 
-function renderMonthlyTableHtml(weeks, ym, reg) {
-  const mw = weeks.filter(x => x.date.startsWith(ym));
-  return `<div style="overflow-x:auto;border-top:1px solid var(--border);">
-    <table class="tabular">
-      <thead><tr><th style="text-align:left;padding-left:14px;">구분</th>${DEPTS.map(d=>`<th>${d.id}</th>`).join('')}<th style="text-align:right;">합계</th><th style="text-align:right;padding-right:14px;">출석률</th></tr></thead>
-      <tbody>${mw.map(w => {
-        const t = totals(w);
-        return `
-          <tr><td style="text-align:left;padding-left:14px;font-weight:700;white-space:nowrap;">${fmtShort(w.date)} · 학생</td>${DEPTS.map(d=>`<td>${d.hasStu?(w.depts[d.id]?.student||0):'-'}</td>`).join('')}<td style="text-align:right;font-weight:700;color:var(--primary);">${t.student}</td><td style="text-align:right;padding-right:14px;font-weight:700;">${pct(t.student,reg.studentReg)}%</td></tr>
-          <tr class="muted"><td style="text-align:left;padding-left:24px;">교사</td>${DEPTS.map(d=>`<td>${w.depts[d.id]?.teacher||0}</td>`).join('')}<td style="text-align:right;color:var(--text);font-weight:600;">${t.teacher}</td><td style="text-align:right;padding-right:14px;">${pct(t.teacher,reg.teacherReg)}%</td></tr>`;
-      }).join('')}</tbody>
-    </table>
-  </div>`;
-}
-
 // ============================================================
-// 5. TAB 2: REAL-TIME FIRESTORE ATTENDANCE INPUT
+// 5. TAB 2: ATTENDANCE INPUT
 // ============================================================
 function renderInput() {
   const el = document.getElementById('tab-input');
   if (isPastor()) {
-    el.innerHTML = `<div class="card" style="text-align:center;padding:36px;">담당 교역자(열람 전용) 계정이에요.</div>`;
+    el.innerHTML = `<div class="page-head"><h1 class="page-title">출결 입력</h1></div><div class="card" style="text-align:center;padding:38px 20px;color:var(--muted);">담당 교역자(열람 전용) 계정이에요.</div>`;
     return;
   }
   const fixed = myDept();
@@ -844,7 +1160,7 @@ function renderInput() {
   if (!allowed.some(d => d.id === inputDept)) inputDept = allowed[0].id;
   const dept = allowed.find(d => d.id === inputDept);
   const dt = weekDate || new Date().toISOString().slice(0, 10);
-  const wk = getWeeksForYear().find(w => w.date === dt) || { grades: {}, depts: {} };
+  const wk = getWeeksForYear().find(w => w.date === dt) || { grades: {}, depts: {}, submitted: {} };
   const dObj = (wk.depts && wk.depts[dept.id]) || { student: 0, teacher: 0, newFriend: 0, graduated: 0, lostSheep: 0 };
 
   const stepItem = (label, key, val, isStu) => `
@@ -858,52 +1174,63 @@ function renderInput() {
     </div>`;
 
   el.innerHTML = `
-    <div class="card stack" style="gap:12px;">
-      <div class="row">
-        <span class="muted" style="font-weight:700;">주일 날짜</span>
-        <input id="inDate" type="date" value="${dt}" class="hdr-ctrl" />
+    <div class="page-head">
+      <h1 class="page-title">출결 입력</h1>
+      <div class="date-pill">
+        ${ICO_CAL}
+        <input id="inDate" type="date" value="${dt}" aria-label="주일 날짜" />
       </div>
-      ${allowed.length > 1 ? `<div class="pills no-scrollbar">${allowed.map(d => `<button data-pdept="${d.id}" class="pill ${d.id===inputDept?'active':''}">${d.short}</button>`).join('')}</div>` : ''}
     </div>
+
+    ${allowed.length > 1 ? `
+      <div class="pills no-scrollbar">
+        ${allowed.map(d => {
+          const done = wk.submitted && wk.submitted[d.id];
+          return `<button data-pdept="${d.id}" class="pill ${d.id===inputDept?'active':''}">${done?'<span class="pill-dot"></span>':''}${d.short}</button>`;
+        }).join('')}
+      </div>` : ''}
 
     ${inputToolMode === 'photo' ? `
       <div class="card stack" style="gap:10px;">
-        <div class="row"><strong>출석표 사진 보고 입력</strong><button id="btnCloseTool" class="btn-sm btn-soft">닫기</button></div>
+        <div class="row"><strong>출석표 사진 보며 입력</strong><button id="btnCloseTool" class="btn btn-outline btn-xs">닫기</button></div>
         <input id="photoInp" type="file" accept="image/*" style="border:0;padding:0;height:auto;" />
         ${photoUrl ? `<div class="soft" style="padding:6px;max-height:280px;overflow-y:auto;"><img src="${photoUrl}" style="width:100%;height:auto;border-radius:8px;display:block;" /></div>` : ''}
       </div>` : ''}
 
     ${inputToolMode === 'excel' ? `
       <div class="card stack" style="gap:10px;">
-        <div class="row"><strong>엑셀 복사 · 붙여넣기</strong><button id="btnCloseTool" class="btn-sm btn-soft">닫기</button></div>
-        <textarea id="excelArea" rows="5" placeholder="부서명  학생  교사  새친구&#10;1,2,3-1	66	22	0" style="width:100%;font-size:12px;font-family:monospace;"></textarea>
-        <button id="btnExcelSave" class="btn btn-primary" style="height:40px;font-size:13px;">Firestore에 일괄 저장</button>
+        <div class="row"><strong>엑셀 복사 · 붙여넣기</strong><button id="btnCloseTool" class="btn btn-outline btn-xs">닫기</button></div>
+        <textarea id="excelArea" rows="5" placeholder="부서명  학생  교사  새친구&#10;1,2,3-1	66	22	0" style="font-size:12.5px;font-family:monospace;"></textarea>
+        <button id="btnExcelSave" class="btn btn-primary" style="width:100%;">실시간 DB에 일괄 저장</button>
       </div>` : ''}
 
     <form id="deptForm" class="card stack" style="gap:14px;">
       <div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
-        <div><strong style="font-size:16px;">${dept.short}</strong><div class="muted">${fmtKr(dt)} 출석</div></div>
-        ${dept.hasStu ? `<div style="text-align:right;"><div class="muted">학생 합계</div><strong class="tabular" style="font-size:20px;color:var(--primary);"><span id="liveSum">${dObj.student}</span>명</strong></div>` : ''}
+        <div>
+          <strong style="font-size:17px;">${dept.short}</strong>
+          <div class="muted">${fmtFullKr(dt)} ${wk.submitted && wk.submitted[dept.id] ? '· 제출됨' : '· 미제출'}</div>
+        </div>
+        ${dept.hasStu ? `<div style="text-align:right;"><div class="muted">학생 합계</div><strong class="tabular" style="font-size:22px;color:var(--primary);"><span id="liveSum">${dObj.student}</span>명</strong></div>` : ''}
       </div>
       <div class="stack" style="gap:8px;">
         ${dept.hasStu ? dept.grades.map(g => stepItem(`${g} 학생`, 'g:' + g, wk.grades && wk.grades[g], true)).join('') : ''}
-        ${stepItem('교사 · 스탭', 'teacher', dObj.teacher, false)}
+        ${stepItem('교사 · 스태프', 'teacher', dObj.teacher, false)}
         ${dept.hasStu ? stepItem('새친구', 'newFriend', dObj.newFriend, false) : ''}
       </div>
       ${dept.hasStu ? `
         <div>
-          <button type="button" id="btnToggleExtra" class="btn-sm" style="background:transparent;color:var(--muted);padding:0;">${showExtraInput ? '− 등반 · 장기결석 접기' : '+ 등반 · 장기결석 추가 입력'}</button>
+          <button type="button" id="btnToggleExtra" class="btn btn-xs btn-soft">${showExtraInput ? '− 등반 · 장기결석 접기' : '+ 등반 · 장기결석 입력'}</button>
           ${showExtraInput ? `<div class="stack" style="gap:8px;margin-top:8px;">${stepItem('등반', 'graduated', dObj.graduated, false)}${stepItem('장기결석', 'lostSheep', dObj.lostSheep, false)}</div>` : ''}
         </div>` : ''}
       <div class="${allowed.length > 1 ? 'grid2' : ''}" style="padding-top:4px;">
         <button type="submit" class="btn btn-primary" style="width:100%;">저장하기</button>
-        ${allowed.length > 1 ? `<button type="button" id="btnSaveNext" class="btn btn-soft" style="width:100%;">저장 후 다음 부서</button>` : ''}
+        ${allowed.length > 1 ? `<button type="button" id="btnSaveNext" class="btn btn-outline" style="width:100%;">저장 후 다음 부서</button>` : ''}
       </div>
     </form>
 
     <div class="grid2">
-      <button id="btnModeExcel" class="btn btn-soft" style="height:40px;font-size:12px;">엑셀 붙여넣기</button>
-      <button id="btnModePhoto" class="btn btn-soft" style="height:40px;font-size:12px;">사진 보며 입력</button>
+      <button id="btnModeExcel" class="btn btn-outline btn-sm">엑셀 붙여넣기</button>
+      <button id="btnModePhoto" class="btn btn-outline btn-sm">사진 보며 입력</button>
     </div>`;
 
   document.getElementById('inDate').onchange = e => {
@@ -978,8 +1305,9 @@ function renderInput() {
     txt.split(/\r?\n/).forEach(line => {
       const c = line.includes('\t') ? line.split('\t') : line.split(',');
       if (c.length < 2) return;
-      const raw = c[0].trim().replace(/부$/, '');
-      const dp = allowed.find(x => x.id === raw || x.short === c[0].trim());
+      const clean = c[0].trim();
+      const raw = clean.replace(/부$/, '').replace(/^스태프$/, '스탭');
+      const dp = allowed.find(x => x.id === raw || x.short === clean);
       if (!dp) return;
       const s = Math.max(0, parseInt(c[1], 10) || 0), tc = Math.max(0, parseInt(c[2], 10) || 0), nf = Math.max(0, parseInt(c[3], 10) || 0);
       const grades = {};
@@ -995,13 +1323,13 @@ function renderInput() {
       cnt++;
     });
     if (!cnt) return toast('인식된 부서명이 없어요');
-    try { await batch.commit(); inputToolMode = null; toast(`${cnt}개 부서를 Firestore에 저장했어요`); setTab('home'); }
+    try { await batch.commit(); inputToolMode = null; toast(`${cnt}개 부서를 실시간 DB에 저장했어요`); setTab('stats'); }
     catch (err) { handleFirestoreError(err, 'write', 'attendance/batch'); }
   };
 }
 
 // ============================================================
-// 6. TAB 3: MEMBERS DIRECTORY
+// 6. TAB 3: MEMBERS DIRECTORY (인원)
 // ============================================================
 function renderMembers() {
   const el = document.getElementById('tab-members');
@@ -1016,17 +1344,19 @@ function renderMembers() {
   const chipCls = st => st === '새친구' ? 'chip-blue' : st === '등반완료' ? 'chip-green' : st === '장기결석' ? 'chip-red' : 'chip-gray';
 
   el.innerHTML = `
-    <div class="card stack" style="padding:16px;gap:10px;">
-      <div class="row">
-        <input id="mSearch" type="search" value="${esc(mFilter.q)}" placeholder="이름, 학교, 부서 검색" style="flex:1;height:44px;" />
-        ${!isPastor() ? `<button id="btnAddMem" class="btn btn-primary">+ 추가</button>` : ''}
-      </div>
-      <div class="tabs" style="margin:0;grid-template-columns:1fr 1fr;">
-        <button data-mt="student" class="tab-btn ${mFilter.type==='student'?'active':''}" style="height:32px;font-size:12px;">학생 (${stuCnt})</button>
-        <button data-mt="teacher" class="tab-btn ${mFilter.type==='teacher'?'active':''}" style="height:32px;font-size:12px;">교사 (${tchCnt})</button>
+    <div class="page-head">
+      <h1 class="page-title">인원 관리</h1>
+      ${!isPastor() ? `<button id="btnAddMem" class="btn btn-primary btn-sm">+ 인원 등록</button>` : ''}
+    </div>
+
+    <div class="card stack" style="padding:14px;gap:10px;">
+      <input id="mSearch" type="search" value="${esc(mFilter.q)}" placeholder="이름, 학교, 부서, 연락처 검색" />
+      <div class="seg seg-full">
+        <button data-mt="student" class="seg-btn ${mFilter.type==='student'?'active':''}">학생 (${stuCnt})</button>
+        <button data-mt="teacher" class="seg-btn ${mFilter.type==='teacher'?'active':''}">교사 (${tchCnt})</button>
       </div>
       <div class="grid4">
-        ${['ALL','새친구','장기결석','등반완료'].map(st => `<button data-ms="${st}" class="pill pill-dark ${mFilter.status===st?'active':''}">${st==='ALL'?'전체':st}</button>`).join('')}
+        ${['ALL','새친구','장기결석','등반완료'].map(st => `<button data-ms="${st}" class="pill pill-dark ${mFilter.status===st?'active':''}" style="height:32px;font-size:12px;">${st==='ALL'?'전체':st}</button>`).join('')}
       </div>
     </div>
 
@@ -1036,12 +1366,12 @@ function renderMembers() {
           <div style="display:flex;align-items:center;gap:12px;min-width:0;">
             <div class="avatar">${esc((m.name||'?').slice(0,1))}</div>
             <div style="min-width:0;">
-              <div style="font-weight:700;">${esc(m.name)}</div>
+              <div style="font-weight:700;font-size:14px;">${esc(m.name)}</div>
               <div class="muted">${m.type==='student' ? `${deptLabel(m.dept)} · ${esc(m.grade)}학년 ${esc(m.school||'')}` : `${deptLabel(m.dept)} · ${esc(m.roleTitle||'교사')}`}</div>
             </div>
           </div>
           <span class="chip chip-status ${chipCls(m.status)}">${esc(m.status)}</span>
-        </button>`).join('') : `<div class="muted" style="text-align:center;padding:36px;">해당하는 인원이 없어요</div>`}
+        </button>`).join('') : `<div class="muted" style="text-align:center;padding:42px 20px;">등록된 인원이 없어요.<br/>오른쪽 위 <b>+ 인원 등록</b>으로 추가해 보세요.</div>`}
     </div>`;
 
   document.getElementById('mSearch').oninput = e => { mFilter.q = e.target.value; renderMembers(); };
@@ -1081,59 +1411,426 @@ function syncMType() {
 }
 
 // ============================================================
-// 7. SETTINGS, STAFF PERMISSIONS & SEEDING
+// 7. TAB 4: ATTENDANCE STATISTICS (출석 통계 — 주간/월간 표 + 공유용 요약)
 // ============================================================
-function renderStaffList() {
-  const box = document.getElementById('staffListBox');
-  if (!staffRolesList.length) {
-    box.innerHTML = `<div class="muted" style="text-align:center;padding:12px;">아직 등록된 부서 담당자·교역자가 없어요. 위에서 Gmail 주소를 추가해 주세요.</div>`;
+function buildShortSummary(w, t) {
+  return [
+    `[고등학교 인적자원부] ${year}년 ${fmtKr(w.date)} 주간 출석현황`,
+    `제출 ${t.submittedCount}/8개 부서 · 전체 출석 ${t.all}명`,
+    `학생 ${t.student}명, 교사 ${t.teacher}명`,
+    `새친구 ${t.newFriend}명, 등반 ${t.graduated}명`
+  ].join('\n');
+}
+
+function buildMonthlySummary(ym, mWks) {
+  const cnt = Math.max(1, mWks.length);
+  const avgStu = Math.round(mWks.reduce((a, x) => a + totals(x).student, 0) / cnt);
+  const avgTch = Math.round(mWks.reduce((a, x) => a + totals(x).teacher, 0) / cnt);
+  const sumNew = mWks.reduce((a, x) => a + totals(x).newFriend, 0);
+  const sumGrad = mWks.reduce((a, x) => a + totals(x).graduated, 0);
+  return [
+    `[고등학교 인적자원부] ${year}년 ${Number(ym.split('-')[1])}월 월간 출석현황`,
+    `집계 ${mWks.length}주 · 주간 평균 출석 ${avgStu + avgTch}명`,
+    `평균 학생 ${avgStu}명, 평균 교사 ${avgTch}명`,
+    `월 누적 새친구 ${sumNew}명, 등반 ${sumGrad}명`
+  ].join('\n');
+}
+
+function renderStats() {
+  const el = document.getElementById('tab-stats');
+  const weeks = getWeeksForYear(), meta = getYearMeta(), reg = regTotals();
+
+  if (!weeks.length) {
+    el.innerHTML = renderEmptyCard('출석 통계');
+    bindEmptyButtons(el);
     return;
   }
-  box.innerHTML = staffRolesList.map(s => `
-    <div class="soft row" style="padding:10px 12px;">
-      <div style="min-width:0;">
-        <strong style="font-size:13px;">${esc(s.name)}</strong>
-        <span class="chip chip-blue" style="margin-left:6px;">${s.role==='pastor' ? '교역자(열람)' : deptLabel(s.deptId)}</span>
-        <div class="muted">${esc(s.email)}</div>
+
+  if (!weekDate || !weeks.some(w => w.date === weekDate)) weekDate = weeks[weeks.length - 1].date;
+  const w = weeks.find(x => x.date === weekDate) || weeks[weeks.length - 1];
+  const t = totals(w);
+
+  const months = [...new Set(weeks.map(x => x.date.slice(0, 7)))].sort();
+  if (!statsMonth || !months.includes(statsMonth)) statsMonth = w.date.slice(0, 7);
+  const mWks = weeks.filter(x => x.date.startsWith(statsMonth));
+
+  const isWeekly = statsMode === 'weekly';
+  const summaryText = isWeekly ? buildShortSummary(w, t) : buildMonthlySummary(statsMonth, mWks);
+
+  let tableCardHtml = '';
+  if (isWeekly) {
+    tableCardHtml = `
+      <div class="card">
+        <div class="kicker">고등학교 인적자원부 · 실시간 현황</div>
+        <h2 style="margin:4px 0 6px;font-size:18px;font-weight:800;letter-spacing:-0.025em;">${year}년 ${fmtKr(w.date)} 주간 출석현황</h2>
+        <div class="blue-sub tabular">제출 ${t.submittedCount}/8개 부서 · 전체 출석 ${t.all}명</div>
+
+        <div class="tbl-wrap">
+          <table class="stat-tbl tabular">
+            <thead>
+              <tr>
+                <th>부서</th>
+                <th>학생</th>
+                <th>교사</th>
+                <th>새친구</th>
+                <th>등반</th>
+                <th>학생출석률</th>
+                <th>교사출석률</th>
+                <th>합계</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DEPTS.map(dp => {
+                const r = w.depts[dp.id] || {};
+                const m = meta[dp.id] || {};
+                const s = dp.hasStu ? Number(r.student || 0) : 0;
+                const tc = Number(r.teacher || 0);
+                const nf = dp.hasStu ? Number(r.newFriend || 0) : 0;
+                const gr = dp.hasStu ? Number(r.graduated || 0) : 0;
+                return `<tr>
+                  <td>${dp.short}</td>
+                  <td class="${dp.hasStu?'':'dash'}">${dp.hasStu ? s : '—'}</td>
+                  <td>${tc}</td>
+                  <td class="${dp.hasStu?'':'dash'}">${dp.hasStu ? nf : '—'}</td>
+                  <td class="${dp.hasStu?'':'dash'}">${dp.hasStu ? gr : '—'}</td>
+                  <td class="${dp.hasStu?'':'dash'}">${dp.hasStu ? pct1(s, m.studentReg || 0) + '%' : '—'}</td>
+                  <td>${pct1(tc, m.teacherReg || 0)}%</td>
+                  <td style="font-weight:700;">${s + tc}</td>
+                </tr>`;
+              }).join('')}
+              <tr class="total-row">
+                <td>합계</td>
+                <td>${t.student}</td>
+                <td>${t.teacher}</td>
+                <td>${t.newFriend}</td>
+                <td>${t.graduated}</td>
+                <td>${pct1(t.student, reg.studentReg)}%</td>
+                <td>${pct1(t.teacher, reg.teacherReg)}%</td>
+                <td>${t.all}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-footnote">
+          학생 재적 ${reg.studentReg.toLocaleString()}명 · 교사 재적 ${reg.teacherReg.toLocaleString()}명 · 출석률은 출석 ÷ 재적 기준입니다.<br/>
+          새친구와 등반은 학생 수에 중복해서 더하지 않습니다.
+        </div>
+      </div>`;
+  } else {
+    const cnt = Math.max(1, mWks.length);
+    const avgS = Math.round(mWks.reduce((a, x) => a + totals(x).student, 0) / cnt);
+    const avgT = Math.round(mWks.reduce((a, x) => a + totals(x).teacher, 0) / cnt);
+    const sumN = mWks.reduce((a, x) => a + totals(x).newFriend, 0);
+    const sumG = mWks.reduce((a, x) => a + totals(x).graduated, 0);
+
+    tableCardHtml = `
+      <div class="card">
+        <div class="kicker">고등학교 인적자원부 · 월간 집계</div>
+        <h2 style="margin:4px 0 6px;font-size:18px;font-weight:800;letter-spacing:-0.025em;">${year}년 ${Number(statsMonth.split('-')[1])}월 월간 출석현황</h2>
+        <div class="blue-sub tabular">총 ${mWks.length}주 집계 · 주간 평균 ${avgS + avgT}명 (학생 ${avgS} · 교사 ${avgT})</div>
+
+        <div class="tbl-wrap">
+          <table class="stat-tbl tabular">
+            <thead>
+              <tr>
+                <th>주일</th>
+                ${DEPTS.map(dp => `<th>${dp.short}</th>`).join('')}
+                <th>학생계</th>
+                <th>교사계</th>
+                <th>전체</th>
+                <th>학생률</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${mWks.map(mw => {
+                const mt = totals(mw);
+                return `<tr>
+                  <td>${fmtKr(mw.date)}</td>
+                  ${DEPTS.map(dp => {
+                    const r = mw.depts[dp.id] || {};
+                    return `<td>${dp.hasStu ? `${r.student||0}<span class="muted">/${r.teacher||0}</span>` : `${r.teacher||0}`}</td>`;
+                  }).join('')}
+                  <td style="font-weight:700;color:var(--primary);">${mt.student}</td>
+                  <td>${mt.teacher}</td>
+                  <td style="font-weight:700;">${mt.all}</td>
+                  <td>${pct1(mt.student, reg.studentReg)}%</td>
+                </tr>`;
+              }).join('')}
+              <tr class="total-row">
+                <td>월 평균</td>
+                ${DEPTS.map(dp => {
+                  const ds = Math.round(mWks.reduce((a, x) => a + Number(x.depts[dp.id]?.student || 0), 0) / cnt);
+                  const dt = Math.round(mWks.reduce((a, x) => a + Number(x.depts[dp.id]?.teacher || 0), 0) / cnt);
+                  return `<td>${dp.hasStu ? `${ds}/${dt}` : `${dt}`}</td>`;
+                }).join('')}
+                <td>${avgS}</td>
+                <td>${avgT}</td>
+                <td>${avgS + avgT}</td>
+                <td>${pct1(avgS, reg.studentReg)}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-footnote">
+          각 부서 칸은 <b>학생/교사</b> 기준입니다 (스태프·본부는 교사 수). 월 누적 새친구 ${sumN}명 · 등반 ${sumG}명.<br/>
+          표를 좌우로 움직이면 나머지 부서를 모두 볼 수 있습니다.
+        </div>
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="page-head">
+      <h1 class="page-title">출석 통계</h1>
+      <div class="date-pill">
+        ${ICO_CAL}
+        ${isWeekly
+          ? `<select id="statsWeekSel" aria-label="주일 선택">${weeks.slice().reverse().map(x => `<option value="${x.date}" ${x.date===weekDate?'selected':''}>${fmtFullKr(x.date)}</option>`).join('')}</select>`
+          : `<select id="statsMonthSel" aria-label="월 선택">${months.slice().reverse().map(m => `<option value="${m}" ${m===statsMonth?'selected':''}>${m.slice(0,4)}년 ${Number(m.split('-')[1])}월</option>`).join('')}</select>`
+        }
       </div>
-      <button data-del-staff="${esc(s.id)}" class="btn-sm btn-danger">삭제</button>
-    </div>`).join('');
-  box.querySelectorAll('[data-del-staff]').forEach(b => {
-    b.onclick = async () => {
-      const id = b.getAttribute('data-del-staff');
-      try { await deleteDoc(doc(db, 'staffRoles', id)); toast('권한을 삭제했어요'); }
-      catch (err) { handleFirestoreError(err, 'delete', 'staffRoles/' + id); }
-    };
-  });
-}
+    </div>
 
-function openSettings() {
-  document.getElementById('curUserName').textContent = `${userProfile.name} (${isAdmin() ? '전체관리자' : isPastor() ? '교역자' : deptLabel(myDept())})`;
-  document.getElementById('curUserEmail').textContent = currentUser?.email || '';
-  document.getElementById('staffManagerBlock').classList.toggle('hidden', !isAdmin());
-  document.getElementById('btnSaveMeta').classList.toggle('hidden', !isAdmin());
-  document.getElementById('btnPromoteYear').classList.toggle('hidden', !isAdmin());
-  document.getElementById('btnSeedSample').classList.toggle('hidden', !isAdmin());
+    <div class="stack" style="gap:10px;">
+      <div>
+        <div class="seg">
+          <button data-smode="weekly" class="seg-btn ${isWeekly?'active':''}">주간</button>
+          <button data-smode="monthly" class="seg-btn ${!isWeekly?'active':''}">월간</button>
+        </div>
+      </div>
 
-  document.getElementById('stDept').innerHTML = DEPTS.map(d => `<option value="${d.id}">${d.short}</option>`).join('');
-  document.getElementById('stDept').classList.toggle('hidden', document.getElementById('stRole').value === 'pastor');
-  if (isAdmin()) renderStaffList();
+      <div class="action-bar">
+        <button id="btnCopyStatSummary" class="btn btn-outline btn-sm">${ICO_COPY}요약 복사</button>
+        <button id="btnCsvStat" class="btn btn-outline btn-sm">${ICO_DL}CSV</button>
+        <button id="btnPrintStat" class="btn btn-primary btn-sm">인쇄 / PDF</button>
+      </div>
+    </div>
 
-  document.getElementById('metaTitle').textContent = `${year}년 부서별 재적 설정`;
-  const meta = getYearMeta();
-  document.getElementById('metaList').innerHTML = DEPTS.map(d => {
-    const m = meta[d.id] || {}, dis = isAdmin() ? '' : 'disabled';
-    return `<div style="display:grid;grid-template-columns:1fr 68px 68px;align-items:center;gap:8px;font-size:12px;">
-      <strong style="padding-left:4px;">${d.short}</strong>
-      <input ${dis} ${!d.hasStu?'disabled':''} type="number" min="0" data-mr="${d.id}:studentReg" value="${d.hasStu?(m.studentReg||0):0}" style="width:100%;height:32px;padding:0 8px;border-radius:8px;text-align:right;" />
-      <input ${dis} type="number" min="0" data-mr="${d.id}:teacherReg" value="${m.teacherReg||0}" style="width:100%;height:32px;padding:0 8px;border-radius:8px;text-align:right;" />
+    ${tableCardHtml}
+
+    <div class="card stack" style="gap:10px;">
+      <div class="row">
+        <strong style="font-size:15.5px;">공유용 요약</strong>
+        <button id="btnImgReportStat" class="btn btn-tint btn-xs">${ICO_IMG}카톡 이미지</button>
+      </div>
+      <pre class="summary-pre">${esc(summaryText)}</pre>
+      <div class="muted" style="line-height:1.55;">표를 좌우로 움직이면 나머지 항목을 볼 수 있습니다. PDF 저장은 인쇄 / PDF 버튼을, 카톡 보고서 사진은 카톡 이미지 버튼을 이용해 주세요.</div>
     </div>`;
-  }).join('');
-  showSubPage('sub-settings');
+
+  const ws = document.getElementById('statsWeekSel');
+  if (ws) ws.onchange = e => { weekDate = e.target.value; statsMonth = weekDate.slice(0, 7); renderStats(); };
+  const ms = document.getElementById('statsMonthSel');
+  if (ms) ms.onchange = e => { statsMonth = e.target.value; renderStats(); };
+
+  el.querySelectorAll('[data-smode]').forEach(b => {
+    b.onclick = () => { statsMode = b.getAttribute('data-smode'); renderStats(); };
+  });
+  document.getElementById('btnCopyStatSummary').onclick = () => copyText(summaryText, '공유용 요약을 복사했어요');
+  document.getElementById('btnPrintStat').onclick = () => window.print();
+  document.getElementById('btnImgReportStat').onclick = () => {
+    reportMode = isWeekly ? 'weekly' : 'monthly';
+    openReportPage();
+  };
+  document.getElementById('btnCsvStat').onclick = () => {
+    if (isWeekly) {
+      const rows = [
+        ['부서','학생','교사','새친구','등반','학생출석률(%)','교사출석률(%)','합계'],
+        ...DEPTS.map(dp => {
+          const r = w.depts[dp.id] || {}, m = meta[dp.id] || {};
+          const s = dp.hasStu ? Number(r.student||0) : 0, tc = Number(r.teacher||0);
+          return [dp.short, dp.hasStu?s:'', tc, dp.hasStu?(r.newFriend||0):'', dp.hasStu?(r.graduated||0):'', dp.hasStu?pct1(s, m.studentReg||0):'', pct1(tc, m.teacherReg||0), s+tc];
+        }),
+        ['합계', t.student, t.teacher, t.newFriend, t.graduated, pct1(t.student, reg.studentReg), pct1(t.teacher, reg.teacherReg), t.all]
+      ];
+      downloadCsv(`고등학교_출석현황_${w.date}.csv`, rows);
+    } else {
+      const rows = [
+        ['날짜', ...GRADE_KEYS, ...DEPTS.map(d => d.short + '_교사'), '학생계', '교사계', '전체'],
+        ...mWks.map(mw => { const mt = totals(mw); return [mw.date, ...GRADE_KEYS.map(g => mw.grades[g]||0), ...DEPTS.map(d => mw.depts[d.id]?.teacher||0), mt.student, mt.teacher, mt.all]; })
+      ];
+      downloadCsv(`고등학교_월간출석_${statsMonth}.csv`, rows);
+    }
+    toast('CSV 파일을 저장했어요');
+  };
 }
 
 // ============================================================
-// 8. KAKAOTALK EXECUTIVE REPORT GENERATOR (PNG + FORMAL TEXT)
+// 8. TAB 5: ADMIN & PERMISSIONS (권한 승인 · 설정)
+// ============================================================
+function renderAdmin() {
+  const el = document.getElementById('tab-admin');
+  const meta = getYearMeta();
+  const roleTitle = isAdmin() ? '전체관리자' : isPastor() ? '담당 교역자' : `${deptLabel(myDept())} 담당자`;
+
+  el.innerHTML = `
+    <div class="page-head">
+      <h1 class="page-title">권한 승인 · 설정</h1>
+    </div>
+
+    <!-- Signed-in Account Card -->
+    <div class="card row" style="padding:16px 18px;">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+        <div class="avatar">${esc((userProfile.name||'관').slice(0,1))}</div>
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:15px;">${esc(userProfile.name)}</strong>
+            <span class="chip chip-blue" style="height:20px;font-size:11px;">${esc(roleTitle)}</span>
+          </div>
+          <div class="muted" style="margin-top:2px;">${esc(currentUser?.email || '')}</div>
+        </div>
+      </div>
+      <button id="btnSignOut" class="btn btn-outline btn-xs">로그아웃</button>
+    </div>
+
+    ${isAdmin() ? `
+      <!-- Staff Permissions Manager -->
+      <div class="card stack" style="gap:12px;">
+        <div>
+          <strong style="font-size:15px;">부서 담당자 · 교역자 권한 승인</strong>
+          <div class="muted" style="margin-top:2px;">등록된 Gmail 계정으로 접속하면 해당 부서 권한으로 자동 로그인됩니다.</div>
+        </div>
+        <form id="addStaffForm" class="stack" style="gap:8px;">
+          <input id="stEmail" type="email" required placeholder="담당자 Gmail 주소 (예: name@gmail.com)" />
+          <div class="grid2">
+            <input id="stName" type="text" required placeholder="이름 (예: 홍길동 부장)" />
+            <select id="stRole">
+              <option value="dept">부서 담당자 (본인 부서)</option>
+              <option value="pastor">담당 교역자 (전체 열람)</option>
+            </select>
+          </div>
+          <select id="stDept">${DEPTS.map(d => `<option value="${d.id}">${d.short}</option>`).join('')}</select>
+          <button type="submit" class="btn btn-primary" style="height:40px;font-size:13.5px;">권한 추가 / 수정</button>
+        </form>
+
+        <div id="staffListBox" class="stack" style="gap:8px;padding-top:4px;">
+          ${staffRolesList.length ? staffRolesList.map(s => `
+            <div class="soft row" style="padding:10px 12px;">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong style="font-size:13.5px;">${esc(s.name)}</strong>
+                  <span class="chip chip-blue" style="height:20px;font-size:11px;">${s.role==='pastor' ? '교역자(열람)' : deptLabel(s.deptId)}</span>
+                </div>
+                <div class="muted" style="margin-top:2px;">${esc(s.email)}</div>
+              </div>
+              <button data-del-staff="${esc(s.id)}" class="btn btn-danger btn-xs">해제</button>
+            </div>`).join('') : `<div class="soft muted" style="text-align:center;padding:16px;">아직 승인된 부서 담당자·교역자가 없어요.</div>`}
+        </div>
+      </div>` : ''}
+
+    <!-- Data & Excel Management -->
+    <div class="card stack" style="gap:10px;">
+      <strong style="font-size:15px;">데이터 · 엑셀 백업</strong>
+      <div class="grid2">
+        <button id="btnExpAtt" class="btn btn-outline btn-sm">${ICO_DL}출석 전체 CSV</button>
+        <button id="btnExpMem" class="btn btn-outline btn-sm">${ICO_DL}명단 전체 CSV</button>
+      </div>
+      ${isAdmin() ? `
+        <button id="btnPromoteYear" class="btn btn-tint btn-sm" style="width:100%;">연말 학년 일괄 진급 (1→2→3→졸업)</button>
+        <button id="btnSeedSample" class="btn btn-soft btn-sm" style="width:100%;">2026~2027 초기 출석 데이터 채우기</button>
+      ` : ''}
+    </div>
+
+    <!-- Collapsible Registered Headcount Editor -->
+    <details class="card" style="padding:16px 18px;">
+      <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;">
+        <span>${year}년 부서별 재적 설정</span>
+        <span class="muted" style="font-weight:600;">펼치기 ▾</span>
+      </summary>
+      <div class="stack" style="gap:10px;margin-top:14px;">
+        <div class="row">
+          <span class="muted">재적 변경 후 저장 버튼을 눌러주세요</span>
+          ${isAdmin() ? `<button id="btnSaveMeta" class="btn btn-primary btn-xs">재적 저장</button>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 68px 68px;gap:8px;padding:0 4px;" class="muted">
+          <span>부서</span><span style="text-align:right;">학생</span><span style="text-align:right;">교사</span>
+        </div>
+        <div class="stack" style="gap:6px;">
+          ${DEPTS.map(d => {
+            const m = meta[d.id] || {}, dis = isAdmin() ? '' : 'disabled';
+            return `<div style="display:grid;grid-template-columns:1fr 68px 68px;align-items:center;gap:8px;font-size:13px;">
+              <strong style="padding-left:4px;">${d.short}</strong>
+              <input ${dis} ${!d.hasStu?'disabled':''} type="number" min="0" data-mr="${d.id}:studentReg" value="${d.hasStu?(m.studentReg||0):0}" style="height:34px;padding:0 8px;border-radius:8px;text-align:right;" />
+              <input ${dis} type="number" min="0" data-mr="${d.id}:teacherReg" value="${m.teacherReg||0}" style="height:34px;padding:0 8px;border-radius:8px;text-align:right;" />
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </details>`;
+
+  document.getElementById('btnSignOut').onclick = () => auth && signOut(auth);
+  document.getElementById('btnExpAtt').onclick = () => {
+    const weeks = getWeeksForYear();
+    const rows = [['날짜', ...GRADE_KEYS, ...DEPTS.map(d => d.short + '_교사'), '학생계', '교사계'],
+      ...weeks.map(w => { const t = totals(w); return [w.date, ...GRADE_KEYS.map(g => w.grades[g]||0), ...DEPTS.map(d => w.depts[d.id]?.teacher||0), t.student, t.teacher]; })];
+    downloadCsv(`${year}년_고등학교_출석.csv`, rows); toast('출석 CSV를 저장했어요');
+  };
+  document.getElementById('btnExpMem').onclick = () => {
+    const rows = [['구분','부서','이름','학년','반','학교','상태','연락처','메모'],
+      ...membersList.map(m => [m.type==='student'?'학생':'교사', deptLabel(m.dept), m.name, m.grade||'', m.className||'', m.school||'', m.status, m.phone||'', m.note||''])];
+    downloadCsv('고등학교_인원명단.csv', rows); toast('명단 CSV를 저장했어요');
+  };
+
+  if (isAdmin()) {
+    const stRole = document.getElementById('stRole');
+    const stDept = document.getElementById('stDept');
+    stRole.onchange = e => { stDept.classList.toggle('hidden', e.target.value === 'pastor'); };
+
+    document.getElementById('addStaffForm').onsubmit = async e => {
+      e.preventDefault();
+      const email = document.getElementById('stEmail').value.trim().toLowerCase();
+      const name = document.getElementById('stName').value.trim();
+      const roleVal = stRole.value;
+      const deptId = roleVal === 'pastor' ? '' : stDept.value;
+      try {
+        await setDoc(doc(db, 'staffRoles', email), { email, name, role: roleVal, deptId, updatedAt: Timestamp.now() });
+        document.getElementById('stEmail').value = ''; document.getElementById('stName').value = '';
+        toast(`${name} 권한을 승인했어요`);
+      } catch (err) { handleFirestoreError(err, 'write', 'staffRoles/' + email); }
+    };
+
+    el.querySelectorAll('[data-del-staff]').forEach(b => {
+      b.onclick = async () => {
+        const id = b.getAttribute('data-del-staff');
+        try { await deleteDoc(doc(db, 'staffRoles', id)); toast('권한을 해제했어요'); }
+        catch (err) { handleFirestoreError(err, 'delete', 'staffRoles/' + id); }
+      };
+    });
+
+    document.getElementById('btnSaveMeta').onclick = async () => {
+      const departments = JSON.parse(JSON.stringify(getYearMeta()));
+      el.querySelectorAll('[data-mr]').forEach(i => {
+        const [d, f] = i.getAttribute('data-mr').split(':');
+        if (!departments[d]) departments[d] = { place: '-', head: '-', pastor: '-', studentReg: 0, teacherReg: 0 };
+        departments[d][f] = Math.max(0, Math.round(Number(i.value || 0)));
+      });
+      try {
+        await setDoc(doc(db, 'yearMeta', year), { year, departments, updatedBy: currentUser.email || '', updatedAt: Timestamp.now() });
+        toast(`${year}년 부서 재적을 저장했어요`);
+      } catch (err) { handleFirestoreError(err, 'write', 'yearMeta/' + year); }
+    };
+
+    document.getElementById('btnPromoteYear').onclick = async () => {
+      if (!confirm('재적 학생을 일괄 진급(1→2→3→졸업)할까요?')) return;
+      const batch = writeBatch(db);
+      let p = 0, g = 0;
+      membersList.forEach(m => {
+        if (m.type !== 'student' || m.status === '졸업') return;
+        const { id, ...rest } = m;
+        if (m.grade === '3') { batch.set(doc(db, 'members', id), { ...rest, status: '졸업', updatedBy: currentUser.email || '', updatedAt: Timestamp.now() }); g++; }
+        else if (m.grade === '2') { batch.set(doc(db, 'members', id), { ...rest, grade: '3', updatedBy: currentUser.email || '', updatedAt: Timestamp.now() }); p++; }
+        else if (m.grade === '1') { batch.set(doc(db, 'members', id), { ...rest, grade: '2', updatedBy: currentUser.email || '', updatedAt: Timestamp.now() }); p++; }
+      });
+      try { await batch.commit(); toast(`진급 ${p}명 · 졸업 ${g}명 처리 완료`); }
+      catch (err) { handleFirestoreError(err, 'write', 'members/promote'); }
+    };
+
+    document.getElementById('btnSeedSample').onclick = seedInitialData;
+  }
+}
+
+// ============================================================
+// 9. KAKAOTALK EXECUTIVE REPORT GENERATOR (2X RETINA PNG + TEXT)
 // ============================================================
 function rRect(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x+r, y);
@@ -1154,7 +1851,7 @@ function getReportCtx() {
 
 function drawWeeklyCanvas(d) {
   const { weeks, meta, reg, w, prev, t, pt, cumNew, memo } = d;
-  const F = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const F = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const S = 2, W = 800, H = memo ? 1050 : 980;
   const cv = document.createElement('canvas'); cv.width = W*S; cv.height = H*S;
   const ctx = cv.getContext('2d'); ctx.scale(S, S);
@@ -1162,19 +1859,19 @@ function drawWeeklyCanvas(d) {
   rRect(ctx,20,20,W-40,H-40,20); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1.5; ctx.stroke();
 
   ctx.save(); rRect(ctx,20,20,W-40,118,20); ctx.clip();
-  const g = ctx.createLinearGradient(20,20,W-20,138); g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#2563eb');
+  const g = ctx.createLinearGradient(20,20,W-20,138); g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#1d64f2');
   ctx.fillStyle=g; ctx.fillRect(20,20,W-40,118); ctx.restore();
 
-  rRect(ctx,50,44,152,24,12); ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill();
-  ctx.fillStyle='#fff'; ctx.font=`700 12px ${F}`; ctx.textAlign='left'; ctx.fillText('고등부 인적자원부 보고', 64, 60);
+  rRect(ctx,50,44,166,24,12); ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font=`700 12px ${F}`; ctx.textAlign='left'; ctx.fillText('고등학교 인적자원부 보고', 62, 60);
   ctx.font=`800 26px ${F}`; ctx.fillText(`${year}년 ${fmtKr(w.date)} 주일 출석 현황`, 50, 108);
-  ctx.textAlign='right'; ctx.fillStyle='rgba(255,255,255,0.82)'; ctx.font=`600 13px ${F}`; ctx.fillText('전체 출석 (학생+교사)', W-50, 68);
+  ctx.textAlign='right'; ctx.fillStyle='rgba(255,255,255,0.82)'; ctx.font=`600 13px ${F}`; ctx.fillText(`제출 ${t.submittedCount}/8개 부서 · 전체 출석`, W-50, 68);
   ctx.fillStyle='#fff'; ctx.font=`800 26px ${F}`; ctx.fillText(`${t.all}명 (${pct(t.all,reg.allReg)}%)`, W-50, 106);
 
   const dStu = pt ? t.student - pt.student : 0;
   const kpis = [
-    ['학생 출석', `${t.student}명`, `출석률 ${pct(t.student,reg.studentReg)}% · 재적 ${reg.studentReg}`, pt?dStu:null],
-    ['교사 · 스탭', `${t.teacher}명`, `출석률 ${pct(t.teacher,reg.teacherReg)}% · 재적 ${reg.teacherReg}`, pt?t.teacher-pt.teacher:null],
+    ['학생 출석', `${t.student}명`, `출석률 ${pct1(t.student,reg.studentReg)}% · 재적 ${reg.studentReg}`, pt?dStu:null],
+    ['교사 · 스태프', `${t.teacher}명`, `출석률 ${pct1(t.teacher,reg.teacherReg)}% · 재적 ${reg.teacherReg}`, pt?t.teacher-pt.teacher:null],
     ['전체 합계', `${t.all}명`, `총 재적 ${reg.allReg.toLocaleString()}명`, null],
     ['새친구', `${t.newFriend}명`, `올해 누적 ${cumNew}명`, null]
   ];
@@ -1195,7 +1892,7 @@ function drawWeeklyCanvas(d) {
   const ty = 286, tx = 50, tw = W-100, rh = 38;
   ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font=`800 15px ${F}`; ctx.fillText('부서별 출석 현황', tx, ty);
   rRect(ctx,tx,ty+12,tw,34,8); ctx.fillStyle='#f1f5f9'; ctx.fill();
-  const cols = [[tx+16,'left','부서명'],[tx+135,'left','예배장소'],[tx+255,'left','부장'],[tx+385,'right','학생'],[tx+468,'center','전주대비'],[tx+555,'right','교사'],[tx+628,'right','새친구'],[tx+tw-16,'right','합계']];
+  const cols = [[tx+16,'left','부서명'],[tx+145,'left','예배장소'],[tx+300,'right','학생'],[tx+385,'center','전주대비'],[tx+475,'right','교사'],[tx+550,'right','새친구'],[tx+620,'right','등반'],[tx+tw-16,'right','합계']];
   ctx.fillStyle='#475569'; ctx.font=`700 12px ${F}`;
   cols.forEach(c => { ctx.textAlign=c[1]; ctx.fillText(c[2],c[0],ty+34); });
 
@@ -1203,18 +1900,19 @@ function drawWeeklyCanvas(d) {
     const ry = ty+46+i*rh;
     if (i%2===1) { ctx.fillStyle='#f8fafc'; ctx.fillRect(tx,ry,tw,rh); }
     const r = w.depts[dp.id]||{}, pr = prev?(prev.depts[dp.id]||{}):null, m = meta[dp.id]||{};
-    const s = dp.hasStu?Number(r.student||0):0, tc = Number(r.teacher||0), nf = dp.hasStu?Number(r.newFriend||0):0;
+    const s = dp.hasStu?Number(r.student||0):0, tc = Number(r.teacher||0), nf = dp.hasStu?Number(r.newFriend||0):0, gr = dp.hasStu?Number(r.graduated||0):0;
     const ds = (dp.hasStu && pr) ? s - Number(pr.student||0) : null;
     ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font=`700 13px ${F}`; ctx.fillText(dp.short, cols[0][0], ry+24);
-    ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(m.place||'-', cols[1][0], ry+24); ctx.fillText(m.head||'-', cols[2][0], ry+24);
-    ctx.textAlign='right'; ctx.fillStyle='#0f172a'; ctx.font=`700 13px ${F}`; ctx.fillText(dp.hasStu?`${s}`:'-', cols[3][0], ry+24);
+    ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(m.place||'—', cols[1][0], ry+24);
+    ctx.textAlign='right'; ctx.fillStyle=dp.hasStu?'#0f172a':'#94a3b8'; ctx.font=`700 13px ${F}`; ctx.fillText(dp.hasStu?`${s}`:'—', cols[2][0], ry+24);
     ctx.textAlign='center';
     if (ds!==null) {
-      rRect(ctx,cols[4][0]-22,ry+9,44,20,10); ctx.fillStyle=ds>0?'#dcfce7':ds<0?'#fee2e2':'#e2e8f0'; ctx.fill();
-      ctx.fillStyle=ds>0?'#15803d':ds<0?'#b91c1c':'#475569'; ctx.font=`700 11px ${F}`; ctx.fillText(ds>0?`+${ds}`:`${ds}`, cols[4][0], ry+23);
-    } else { ctx.fillStyle='#94a3b8'; ctx.fillText('-', cols[4][0], ry+24); }
-    ctx.textAlign='right'; ctx.fillStyle='#334155'; ctx.font=`600 13px ${F}`; ctx.fillText(`${tc}`, cols[5][0], ry+24);
-    ctx.fillStyle=nf>0?'#2563eb':'#94a3b8'; ctx.fillText(dp.hasStu?`${nf}`:'-', cols[6][0], ry+24);
+      rRect(ctx,cols[3][0]-22,ry+9,44,20,10); ctx.fillStyle=ds>0?'#dcfce7':ds<0?'#fee2e2':'#e2e8f0'; ctx.fill();
+      ctx.fillStyle=ds>0?'#15803d':ds<0?'#b91c1c':'#475569'; ctx.font=`700 11px ${F}`; ctx.fillText(ds>0?`+${ds}`:`${ds}`, cols[3][0], ry+23);
+    } else { ctx.fillStyle='#94a3b8'; ctx.fillText('—', cols[3][0], ry+24); }
+    ctx.textAlign='right'; ctx.fillStyle='#334155'; ctx.font=`600 13px ${F}`; ctx.fillText(`${tc}`, cols[4][0], ry+24);
+    ctx.fillStyle=nf>0?'#1d64f2':'#94a3b8'; ctx.fillText(dp.hasStu?`${nf}`:'—', cols[5][0], ry+24);
+    ctx.fillStyle='#475569'; ctx.fillText(dp.hasStu?`${gr}`:'—', cols[6][0], ry+24);
     ctx.fillStyle='#0f172a'; ctx.font=`700 13px ${F}`; ctx.fillText(`${s+tc}`, cols[7][0], ry+24);
   });
 
@@ -1222,14 +1920,14 @@ function drawWeeklyCanvas(d) {
   rRect(ctx,tx,sy,tw,40,8); ctx.fillStyle='#eff6ff'; ctx.fill();
   ctx.fillStyle='#1e3a8a'; ctx.font=`800 13px ${F}`;
   ctx.textAlign='left'; ctx.fillText('합계', cols[0][0], sy+25);
-  ctx.textAlign='right'; ctx.fillText(`${t.student}`, cols[3][0], sy+25);
-  ctx.textAlign='center'; ctx.fillStyle=dStu>0?'#15803d':dStu<0?'#b91c1c':'#475569'; ctx.fillText(pt?(dStu>0?`+${dStu}`:`${dStu}`):'-', cols[4][0], sy+25);
-  ctx.fillStyle='#1e3a8a'; ctx.textAlign='right'; ctx.fillText(`${t.teacher}`, cols[5][0], sy+25); ctx.fillText(`${t.newFriend}`, cols[6][0], sy+25); ctx.fillText(`${t.all}`, cols[7][0], sy+25);
+  ctx.textAlign='right'; ctx.fillText(`${t.student}`, cols[2][0], sy+25);
+  ctx.textAlign='center'; ctx.fillStyle=dStu>0?'#15803d':dStu<0?'#b91c1c':'#475569'; ctx.fillText(pt?(dStu>0?`+${dStu}`:`${dStu}`):'—', cols[3][0], sy+25);
+  ctx.fillStyle='#1e3a8a'; ctx.textAlign='right'; ctx.fillText(`${t.teacher}`, cols[4][0], sy+25); ctx.fillText(`${t.newFriend}`, cols[5][0], sy+25); ctx.fillText(`${t.graduated}`, cols[6][0], sy+25); ctx.fillText(`${t.all}`, cols[7][0], sy+25);
 
   const botY = sy+62, halfW = (tw-16)/2;
   rRect(ctx,tx,botY,halfW,184,14); ctx.fillStyle='#f8fafc'; ctx.fill(); ctx.strokeStyle='#e2e8f0'; ctx.stroke();
   ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font=`800 13px ${F}`; ctx.fillText('예배 시간별 · 학년별 (학생)', tx+16, botY+28);
-  [['1부 예배',svcCount(w,'1부'),'#2563eb'],['2부 예배',svcCount(w,'2부'),'#3b82f6'],['3부 예배',svcCount(w,'3부'),'#60a5fa'],
+  [['1부 예배',svcCount(w,'1부'),'#1d64f2'],['2부 예배',svcCount(w,'2부'),'#3b82f6'],['3부 예배',svcCount(w,'3부'),'#60a5fa'],
    ['1학년',grCount(w,1),'#059669'],['2학년',grCount(w,2),'#10b981'],['3학년',grCount(w,3),'#34d399']].forEach(([lb,val,col],i) => {
     const c = i<3?0:1, r = i%3, bx = tx+16+c*(halfW/2-4), by = botY+54+r*42, bw = halfW/2-26;
     ctx.textAlign='left'; ctx.fillStyle='#475569'; ctx.font=`600 12px ${F}`; ctx.fillText(lb, bx, by);
@@ -1248,11 +1946,11 @@ function drawWeeklyCanvas(d) {
   const gy = v => gB-((v-cMin)/cSp)*(gB-gT);
   ctx.strokeStyle='#cbd5e1'; ctx.beginPath(); ctx.moveTo(gL,gB); ctx.lineTo(gR,gB); ctx.stroke();
   ctx.beginPath(); cV.forEach((v,i)=>i===0?ctx.moveTo(gx(i),gy(v)):ctx.lineTo(gx(i),gy(v)));
-  ctx.strokeStyle='#2563eb'; ctx.lineWidth=2.6; ctx.stroke();
-  ctx.lineTo(gx(cV.length-1),gB); ctx.lineTo(gx(0),gB); ctx.closePath(); ctx.fillStyle='rgba(37,99,235,0.10)'; ctx.fill();
+  ctx.strokeStyle='#1d64f2'; ctx.lineWidth=2.6; ctx.stroke();
+  ctx.lineTo(gx(cV.length-1),gB); ctx.lineTo(gx(0),gB); ctx.closePath(); ctx.fillStyle='rgba(29,100,242,0.10)'; ctx.fill();
   cW.forEach((cw,i) => {
     const x=gx(i), y=gy(cV[i]), cur=cw.date===w.date;
-    ctx.beginPath(); ctx.arc(x,y,cur?5.5:3.5,0,Math.PI*2); ctx.fillStyle=cur?'#2563eb':'#fff'; ctx.fill(); ctx.strokeStyle='#2563eb'; ctx.lineWidth=2.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x,y,cur?5.5:3.5,0,Math.PI*2); ctx.fillStyle=cur?'#1d64f2':'#fff'; ctx.fill(); ctx.strokeStyle='#1d64f2'; ctx.lineWidth=2.2; ctx.stroke();
     ctx.textAlign='center'; ctx.fillStyle=cur?'#1d4ed8':'#0f172a'; ctx.font=`${cur?800:600} 12px ${F}`; ctx.fillText(`${cV[i]}`, x, y-10);
     ctx.fillStyle=cur?'#1d4ed8':'#64748b'; ctx.font=`${cur?700:500} 11px ${F}`; ctx.fillText(fmtShort(cw.date), x, gB+18);
   });
@@ -1261,21 +1959,22 @@ function drawWeeklyCanvas(d) {
     const my = botY+202; rRect(ctx,tx,my,tw,48,12); ctx.fillStyle='#eff6ff'; ctx.fill(); ctx.strokeStyle='#bfdbfe'; ctx.stroke();
     ctx.textAlign='left'; ctx.fillStyle='#1e40af'; ctx.font=`700 13px ${F}`; ctx.fillText(`특이사항  ${memo}`, tx+16, my+29);
   }
-  ctx.textAlign='center'; ctx.fillStyle='#94a3b8'; ctx.font=`500 11px ${F}`; ctx.fillText(`고등부 인적자원부 · 보고 기준일 ${w.date}`, W/2, H-36);
+  ctx.textAlign='center'; ctx.fillStyle='#94a3b8'; ctx.font=`500 11px ${F}`; ctx.fillText(`고등학교 인적자원부 · 보고 기준일 ${w.date}`, W/2, H-36);
   return cv;
 }
 
 function drawMonthlyCanvas(d) {
   const { weeks, meta, reg, w, memo } = d;
-  const F = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-  const ym = w.date.slice(0,7), mWks = weeks.filter(x => x.date.startsWith(ym));
-  const S = 2, W = 960, rh = 30, H = 260 + (5 + mWks.length*3 + 5)*rh + (memo?52:0);
+  const F = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  const ym = (statsMode === 'monthly' && statsMonth) ? statsMonth : w.date.slice(0,7);
+  const mWks = weeks.filter(x => x.date.startsWith(ym));
+  const S = 2, W = 960, rh = 30, H = 260 + (3 + mWks.length*3 + 5)*rh + (memo?52:0);
   const cv = document.createElement('canvas'); cv.width = W*S; cv.height = H*S;
   const ctx = cv.getContext('2d'); ctx.scale(S, S);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
   ctx.textAlign='center'; ctx.fillStyle='#0f172a'; ctx.font=`800 24px ${F}`;
   ctx.fillText(`${year}년 고등학교 출석현황 (${Number(ym.split('-')[1])}월)`, W/2, 54);
-  ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(`고등부 인적자원부 · 기준일 ${w.date}`, W/2, 76);
+  ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(`고등학교 인적자원부 · 기준일 ${w.date}`, W/2, 76);
 
   const sx = 32, colW = [74, 72, 74, 74, 74, 74, 74, 74, 74, 74, 82, 76];
   const colX = []; let acc = sx; colW.forEach(cw => { colX.push(acc); acc += cw; });
@@ -1288,20 +1987,18 @@ function drawMonthlyCanvas(d) {
   }
   let y = 98;
   cell(0,y,rh+4,'부서명',{span:2,bg:'#1e3a8a',col:'#fff',b:1});
-  DEPTS.forEach((dp,i)=>cell(2+i,y,rh+4,dp.id,{bg:'#1e3a8a',col:'#fff',b:1}));
+  DEPTS.forEach((dp,i)=>cell(2+i,y,rh+4,dp.short,{bg:'#1e3a8a',col:'#fff',b:1,sz:11}));
   cell(10,y,rh+4,'합계(명)',{bg:'#1e3a8a',col:'#fff',b:1}); cell(11,y,rh+4,'비율(%)',{bg:'#1e3a8a',col:'#fff',b:1});
   y += rh+4;
-  [['예배장소',dp=>meta[dp.id]?.place||'-'],['부장',dp=>meta[dp.id]?.head||'-'],['담당교역자',dp=>meta[dp.id]?.pastor||'-']].forEach(([lb,fn])=>{
-    cell(0,y,rh,lb,{span:2,bg:'#f1f5f9',b:1});
-    DEPTS.forEach((dp,i)=>cell(2+i,y,rh,fn(dp),{bg:'#f8fafc',sz:11}));
-    cell(10,y,rh,'-',{bg:'#f8fafc',col:'#94a3b8'}); cell(11,y,rh,'-',{bg:'#f8fafc',col:'#94a3b8'}); y += rh;
-  });
+  cell(0,y,rh,'예배장소',{span:2,bg:'#f1f5f9',b:1});
+  DEPTS.forEach((dp,i)=>cell(2+i,y,rh,meta[dp.id]?.place||'—',{bg:'#f8fafc',sz:11}));
+  cell(10,y,rh,'—',{bg:'#f8fafc',col:'#94a3b8'}); cell(11,y,rh,'—',{bg:'#f8fafc',col:'#94a3b8'}); y += rh;
   cell(0,y,rh,`${year.slice(2)}년 학생재적`,{span:2,bg:'#fef9c3',b:1});
-  DEPTS.forEach((dp,i)=>cell(2+i,y,rh,dp.hasStu?(meta[dp.id]?.studentReg||0):'-',{bg:'#fef9c3',b:1}));
-  cell(10,y,rh,reg.studentReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'-',{bg:'#fef9c3'}); y += rh;
+  DEPTS.forEach((dp,i)=>cell(2+i,y,rh,dp.hasStu?(meta[dp.id]?.studentReg||0):'—',{bg:'#fef9c3',b:1}));
+  cell(10,y,rh,reg.studentReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'—',{bg:'#fef9c3'}); y += rh;
   cell(0,y,rh,`${year.slice(2)}년 교사재적`,{span:2,bg:'#fef9c3',b:1});
   DEPTS.forEach((dp,i)=>cell(2+i,y,rh,meta[dp.id]?.teacherReg||0,{bg:'#fef9c3',b:1}));
-  cell(10,y,rh,reg.teacherReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'-',{bg:'#fef9c3'}); y += rh;
+  cell(10,y,rh,reg.teacherReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'—',{bg:'#fef9c3'}); y += rh;
 
   const sS={}, sT={}, sN={}, sG={};
   DEPTS.forEach(dp=>{sS[dp.id]=0;sT[dp.id]=0;sN[dp.id]=0;sG[dp.id]=0;});
@@ -1312,27 +2009,27 @@ function drawMonthlyCanvas(d) {
     DEPTS.forEach((dp,i)=>{
       const r = mw.depts[dp.id]||{};
       sS[dp.id]+=Number(r.student||0); sT[dp.id]+=Number(r.teacher||0); sN[dp.id]+=Number(r.newFriend||0); sG[dp.id]+=Number(r.graduated||0);
-      cell(2+i,y,rh,dp.hasStu?(r.student||0):'-',{bg,b:sel}); cell(2+i,y+rh,rh,r.teacher||0,{bg,b:sel});
-      cell(2+i,y+rh*2,rh,dp.hasStu?`${r.newFriend||0}/${r.graduated||0}`:'-',{bg,col:'#475569'});
+      cell(2+i,y,rh,dp.hasStu?(r.student||0):'—',{bg,b:sel}); cell(2+i,y+rh,rh,r.teacher||0,{bg,b:sel});
+      cell(2+i,y+rh*2,rh,dp.hasStu?`${r.newFriend||0}/${r.graduated||0}`:'—',{bg,col:'#475569'});
     });
     cell(10,y,rh,mt.student,{bg,b:1}); cell(10,y+rh,rh,mt.teacher,{bg,b:1}); cell(10,y+rh*2,rh,`${mt.newFriend}/${mt.graduated}`,{bg});
-    cell(11,y,rh,`${pct(mt.student,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
-    cell(11,y+rh,rh,`${pct(mt.teacher,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
-    cell(11,y+rh*2,rh,'-',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
+    cell(11,y,rh,`${pct1(mt.student,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
+    cell(11,y+rh,rh,`${pct1(mt.teacher,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
+    cell(11,y+rh*2,rh,'—',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
   });
   const cnt = Math.max(1, mWks.length);
   const aS = Math.round(mWks.reduce((a,x)=>a+totals(x).student,0)/cnt), aT = Math.round(mWks.reduce((a,x)=>a+totals(x).teacher,0)/cnt);
   const tN = Object.values(sN).reduce((a,b)=>a+b,0), tG = Object.values(sG).reduce((a,b)=>a+b,0);
   cell(0,y,rh*3,'평균',{bg:'#f1f5f9',b:1}); cell(1,y,rh,'학생',{bg:'#f8fafc',b:1}); cell(1,y+rh,rh,'교사',{bg:'#f8fafc',b:1}); cell(1,y+rh*2,rh,'새친구/등반',{bg:'#f8fafc',sz:11});
   DEPTS.forEach((dp,i)=>{
-    cell(2+i,y,rh,dp.hasStu?Math.round(sS[dp.id]/cnt):'-',{bg:'#f8fafc',b:1}); cell(2+i,y+rh,rh,Math.round(sT[dp.id]/cnt),{bg:'#f8fafc',b:1});
-    cell(2+i,y+rh*2,rh,dp.hasStu?`${(sN[dp.id]/cnt).toFixed(1)}/${(sG[dp.id]/cnt).toFixed(1)}`:'-',{bg:'#f8fafc',sz:11});
+    cell(2+i,y,rh,dp.hasStu?Math.round(sS[dp.id]/cnt):'—',{bg:'#f8fafc',b:1}); cell(2+i,y+rh,rh,Math.round(sT[dp.id]/cnt),{bg:'#f8fafc',b:1});
+    cell(2+i,y+rh*2,rh,dp.hasStu?`${(sN[dp.id]/cnt).toFixed(1)}/${(sG[dp.id]/cnt).toFixed(1)}`:'—',{bg:'#f8fafc',sz:11});
   });
   cell(10,y,rh,aS,{bg:'#f8fafc',b:1}); cell(10,y+rh,rh,aT,{bg:'#f8fafc',b:1}); cell(10,y+rh*2,rh,`${(tN/cnt).toFixed(1)}/${(tG/cnt).toFixed(1)}`,{bg:'#f8fafc',sz:11});
-  cell(11,y,rh,`${pct(aS,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh,rh,`${pct(aT,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh*2,rh,'-',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
+  cell(11,y,rh,`${pct1(aS,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh,rh,`${pct1(aT,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh*2,rh,'—',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
   cell(0,y,rh*2,'합계',{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(1,y,rh,'새친구 합계',{bg:'#eff6ff',b:1,sz:11}); cell(1,y+rh,rh,'등반 합계',{bg:'#eff6ff',b:1,sz:11});
-  DEPTS.forEach((dp,i)=>{ cell(2+i,y,rh,dp.hasStu?sN[dp.id]:'-',{bg:'#eff6ff',b:1}); cell(2+i,y+rh,rh,dp.hasStu?sG[dp.id]:'-',{bg:'#eff6ff',b:1}); });
-  cell(10,y,rh,tN,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(10,y+rh,rh,tG,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(11,y,rh,'-',{bg:'#eff6ff'}); cell(11,y+rh,rh,'-',{bg:'#eff6ff'});
+  DEPTS.forEach((dp,i)=>{ cell(2+i,y,rh,dp.hasStu?sN[dp.id]:'—',{bg:'#eff6ff',b:1}); cell(2+i,y+rh,rh,dp.hasStu?sG[dp.id]:'—',{bg:'#eff6ff',b:1}); });
+  cell(10,y,rh,tN,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(10,y+rh,rh,tG,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(11,y,rh,'—',{bg:'#eff6ff'}); cell(11,y+rh,rh,'—',{bg:'#eff6ff'});
   if (memo) { ctx.textAlign='left'; ctx.fillStyle='#1e40af'; ctx.font=`700 12px ${F}`; ctx.fillText(`특이사항: ${memo}`, sx, y+rh*2+30); }
   return cv;
 }
@@ -1342,12 +2039,12 @@ function buildFormalText(d) {
   const ds = pt ? t.student - pt.student : 0, dt = pt ? t.teacher - pt.teacher : 0;
   const sg = n => n > 0 ? `+${n}` : `${n}`;
   const lines = [
-    `[고등부 주간 출석보고]`, `일시 : ${year}년 ${fmtKr(w.date)} 주일`, `━━━━━━━━━━━━━━━━━━`,
+    `[고등학교 주간 출석보고]`, `일시 : ${fmtFullKr(w.date)}`, `제출 : ${t.submittedCount}/8개 부서`, `━━━━━━━━━━━━━━━━━━`,
     `■ 전체 요약`,
-    `• 학생 출석 : ${t.student}명 (출석률 ${pct(t.student,reg.studentReg)}%${pt?`, 전주대비 ${sg(ds)}`:''})`,
-    `• 교사/스탭 : ${t.teacher}명 (출석률 ${pct(t.teacher,reg.teacherReg)}%${pt?`, 전주대비 ${sg(dt)}`:''})`,
-    `• 전체 합계 : ${t.all}명 / 총 재적 ${reg.allReg.toLocaleString()}명 (${pct(t.all,reg.allReg)}%)`,
-    `• 새친구 : 금주 ${t.newFriend}명 (연간 누적 ${cumNew}명)`, ``,
+    `• 학생 출석 : ${t.student}명 (출석률 ${pct1(t.student,reg.studentReg)}%${pt?`, 전주대비 ${sg(ds)}`:''})`,
+    `• 교사/스태프 : ${t.teacher}명 (출석률 ${pct1(t.teacher,reg.teacherReg)}%${pt?`, 전주대비 ${sg(dt)}`:''})`,
+    `• 전체 합계 : ${t.all}명 / 총 재적 ${reg.allReg.toLocaleString()}명 (${pct1(t.all,reg.allReg)}%)`,
+    `• 새친구 : 금주 ${t.newFriend}명 (연간 누적 ${cumNew}명) · 등반 ${t.graduated}명`, ``,
     `■ 부서별 현황 (학생 / 교사)`,
     ...DEPTS.map(dp => {
       const r = w.depts[dp.id]||{}, pr = prev?(prev.depts[dp.id]||{}):null;
@@ -1360,7 +2057,7 @@ function buildFormalText(d) {
     `• 학년별 : 1학년 ${grCount(w,1)}명 / 2학년 ${grCount(w,2)}명 / 3학년 ${grCount(w,3)}명`
   ];
   if (memo) lines.push(``, `■ 특이사항`, `• ${memo}`);
-  lines.push(`━━━━━━━━━━━━━━━━━━`, `고등부 인적자원부 올림`);
+  lines.push(`━━━━━━━━━━━━━━━━━━`, `고등학교 인적자원부 올림`);
   return lines.join('\n');
 }
 
@@ -1377,55 +2074,20 @@ function renderReportPage() {
   }
 }
 function openReportPage() {
-  if (!getWeeksForYear().length) return toast('출석 데이터가 없어요');
+  if (!getWeeksForYear().length) return toast('먼저 출석 데이터를 불러오거나 입력해 주세요');
   showSubPage('sub-report');
   renderReportPage();
 }
 
 // ============================================================
-// 9. EVENT WIRING (CRUD, SEEDING, EXPORTS)
+// 10. GLOBAL EVENT WIRING
 // ============================================================
-function downloadCsv(name, rows) {
-  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = name; a.click();
-}
-
 document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => setTab(b.getAttribute('data-tab')); });
-document.getElementById('yearSel').onchange = e => { year = e.target.value; weekDate = ''; subscribeYearAttendance(); closeSubPages(); };
-document.getElementById('btnOpenSettings').onclick = openSettings;
-document.getElementById('btnCloseSettings').onclick = closeSubPages;
+document.getElementById('yearSel').onchange = e => { year = e.target.value; weekDate = ''; statsMonth = ''; subscribeYearAttendance(); closeSubPages(); };
+document.getElementById('btnTopReport').onclick = openReportPage;
 document.getElementById('btnCloseMember').onclick = closeSubPages;
 document.getElementById('btnCloseReport').onclick = closeSubPages;
 document.getElementById('mType').onchange = syncMType;
-document.getElementById('stRole').onchange = e => { document.getElementById('stDept').classList.toggle('hidden', e.target.value === 'pastor'); };
-
-// Staff Role Add/Update
-document.getElementById('addStaffForm').onsubmit = async e => {
-  e.preventDefault();
-  const email = document.getElementById('stEmail').value.trim().toLowerCase();
-  const name = document.getElementById('stName').value.trim();
-  const roleVal = document.getElementById('stRole').value;
-  const deptId = roleVal === 'pastor' ? '' : document.getElementById('stDept').value;
-  try {
-    await setDoc(doc(db, 'staffRoles', email), { email, name, role: roleVal, deptId, updatedAt: Timestamp.now() });
-    document.getElementById('stEmail').value = ''; document.getElementById('stName').value = '';
-    toast(`${name} 권한을 등록했어요`);
-  } catch (err) { handleFirestoreError(err, 'write', 'staffRoles/' + email); }
-};
-
-// Save Year Metadata
-document.getElementById('btnSaveMeta').onclick = async () => {
-  const departments = JSON.parse(JSON.stringify(getYearMeta()));
-  document.querySelectorAll('[data-mr]').forEach(i => {
-    const [d, f] = i.getAttribute('data-mr').split(':');
-    if (!departments[d]) departments[d] = { place: '-', head: '-', pastor: '-', studentReg: 0, teacherReg: 0 };
-    departments[d][f] = Math.max(0, Math.round(Number(i.value || 0)));
-  });
-  try {
-    await setDoc(doc(db, 'yearMeta', year), { year, departments, updatedBy: currentUser.email || '', updatedAt: Timestamp.now() });
-    toast(`${year}년 부서 재적을 저장했어요`);
-  } catch (err) { handleFirestoreError(err, 'write', 'yearMeta/' + year); }
-};
 
 // Member Save / Delete / Graduate
 document.getElementById('memberForm').onsubmit = async e => {
@@ -1457,81 +2119,22 @@ document.getElementById('btnGradMem').onclick = async () => {
   catch (err) { handleFirestoreError(err, 'update', 'members/' + id); }
 };
 
-// Promote Year Batch (Admin Only)
-document.getElementById('btnPromoteYear').onclick = async () => {
-  if (!confirm('재적 학생을 일괄 진급(1→2→3→졸업)할까요?')) return;
-  const batch = writeBatch(db);
-  let p = 0, g = 0;
-  membersList.forEach(m => {
-    if (m.type !== 'student' || m.status === '졸업') return;
-    const { id, ...rest } = m;
-    if (m.grade === '3') { batch.set(doc(db, 'members', id), { ...rest, status: '졸업', updatedBy: currentUser.email || '', updatedAt: Timestamp.now() }); g++; }
-    else if (m.grade === '2') { batch.set(doc(db, 'members', id), { ...rest, grade: '3', updatedBy: currentUser.email || '', updatedAt: Timestamp.now() }); p++; }
-    else if (m.grade === '1') { batch.set(doc(db, 'members', id), { ...rest, grade: '2', updatedBy: currentUser.email || '', updatedAt: Timestamp.now() }); p++; }
-  });
-  try { await batch.commit(); toast(`진급 ${p}명 · 졸업 ${g}명 처리 완료`); }
-  catch (err) { handleFirestoreError(err, 'write', 'members/promote'); }
-};
-
-// One-Click Seed Sample Data from 2026 Photos (Admin Only)
-document.getElementById('btnSeedSample').onclick = async () => {
-  if (!confirm('2026년 9~10월 실제 출석 자료와 2027년 부서 설정을 Firestore에 저장할까요?')) return;
-  const batch = writeBatch(db);
-  const now = Timestamp.now(), by = currentUser.email || '';
-  batch.set(doc(db, 'yearMeta', '2026'), { year: '2026', departments: DEFAULT_META_2026, updatedBy: by, updatedAt: now });
-  batch.set(doc(db, 'yearMeta', '2027'), { year: '2027', departments: DEFAULT_META_2026, updatedBy: by, updatedAt: now });
-
-  const seedWeeks = [
-    ['2026-09-06', {'1-1':22,'1-2':32,'1-3':40,'2-1':17,'2-2':28,'2-3':41,'3-1':17,'3-2':33,'3-3':34}, {'1,2,3-1':23,'1,2-2':35,'1-3':17,'2-3':20,'3-2':23,'3-3':43,'스탭':24,'본부':9}, {'2-3':2}],
-    ['2026-09-13', {'1-1':23,'1-2':38,'1-3':49,'2-1':18,'2-2':33,'2-3':35,'3-1':17,'3-2':28,'3-3':37}, {'1,2,3-1':23,'1,2-2':35,'1-3':15,'2-3':19,'3-2':26,'3-3':38,'스탭':24,'본부':9}, {'1-3':2,'2-3':1}],
-    ['2026-09-20', {'1-1':22,'1-2':39,'1-3':43,'2-1':19,'2-2':34,'2-3':36,'3-1':17,'3-2':31,'3-3':37}, {'1,2,3-1':26,'1,2-2':35,'1-3':16,'2-3':17,'3-2':21,'3-3':43,'스탭':25,'본부':8}, {'2-3':1,'3-2':1}],
-    ['2026-10-04', {'1-1':25,'1-2':33,'1-3':35,'2-1':20,'2-2':30,'2-3':39,'3-1':18,'3-2':25,'3-3':34}, {'1,2,3-1':25,'1,2-2':35,'1-3':16,'2-3':19,'3-2':27,'3-3':45,'스탭':24,'본부':9}, {'1,2,3-1':3}],
-    ['2026-10-11', {'1-1':24,'1-2':32,'1-3':47,'2-1':18,'2-2':29,'2-3':34,'3-1':18,'3-2':29,'3-3':37}, {'1,2,3-1':24,'1,2-2':34,'1-3':16,'2-3':19,'3-2':25,'3-3':45,'스탭':24,'본부':9}, {}],
-    ['2026-10-18', {'1-1':22,'1-2':33,'1-3':46,'2-1':18,'2-2':29,'2-3':37,'3-1':17,'3-2':24,'3-3':35}, {'1,2,3-1':23,'1,2-2':32,'1-3':16,'2-3':18,'3-2':21,'3-3':44,'스탭':25,'본부':9}, {'1-3':1}],
-    ['2026-10-25', {'1-1':26,'1-2':34,'1-3':50,'2-1':21,'2-2':29,'2-3':39,'3-1':19,'3-2':30,'3-3':38}, {'1,2,3-1':22,'1,2-2':34,'1-3':17,'2-3':20,'3-2':22,'3-3':44,'스탭':25,'본부':9}, {'1-3':3,'2-3':2}]
-  ];
-  seedWeeks.forEach(([dt, grAll, tchAll, nfAll]) => {
-    DEPTS.forEach(dp => {
-      const grades = {}; let s = 0;
-      if (dp.hasStu) dp.grades.forEach(g => { grades[g] = grAll[g] || 0; s += grades[g]; });
-      batch.set(doc(db, 'attendance', `${dt}__${dp.id}`), {
-        date: dt, year: dt.slice(0,4), deptId: dp.id, grades,
-        student: dp.hasStu ? s : 0, teacher: tchAll[dp.id] || 0, newFriend: dp.hasStu ? (nfAll[dp.id] || 0) : 0,
-        graduated: 0, lostSheep: 0, updatedBy: by, updatedAt: now
-      });
-    });
-  });
-  try { await batch.commit(); closeSubPages(); toast('2026~2027 초기 데이터를 Firestore에 저장했어요!'); }
-  catch (err) { handleFirestoreError(err, 'write', 'seed'); }
-};
-
-// Exports & Report Actions
-document.getElementById('btnExpAtt').onclick = () => {
-  const weeks = getWeeksForYear();
-  const rows = [['날짜', ...GRADE_KEYS, ...DEPTS.map(d => d.id + '_교사'), '학생계', '교사계'],
-    ...weeks.map(w => { const t = totals(w); return [w.date, ...GRADE_KEYS.map(g => w.grades[g]||0), ...DEPTS.map(d => w.depts[d.id]?.teacher||0), t.student, t.teacher]; })];
-  downloadCsv(`${year}년_고등부_출석.csv`, rows); toast('출석 엑셀을 저장했어요');
-};
-document.getElementById('btnExpMem').onclick = () => {
-  const rows = [['구분','부서','이름','학년','반','학교','상태','연락처','메모'],
-    ...membersList.map(m => [m.type==='student'?'학생':'교사', deptLabel(m.dept), m.name, m.grade||'', m.className||'', m.school||'', m.status, m.phone||'', m.note||''])];
-  downloadCsv('고등부_명단.csv', rows); toast('명단 엑셀을 저장했어요');
-};
+// Report Actions
 document.querySelectorAll('.rmode-btn').forEach(b => { b.onclick = () => { reportMode = b.getAttribute('data-rmode'); renderReportPage(); }; });
 document.getElementById('reportMemo').oninput = () => renderReportPage();
 document.getElementById('btnDownloadReportImg').onclick = () => {
   if (!currentReportCanvas) return;
   const a = document.createElement('a'); a.href = currentReportCanvas.toDataURL('image/png');
-  a.download = reportMode === 'weekly' ? `고등부_주간보고_${weekDate}.png` : `고등부_월간현황_${weekDate.slice(0,7)}.png`;
+  a.download = reportMode === 'weekly' ? `고등학교_주간보고_${weekDate}.png` : `고등학교_월간현황_${statsMonth||weekDate.slice(0,7)}.png`;
   a.click(); toast('보고서 이미지를 저장했어요');
 };
 document.getElementById('btnShareReportImg').onclick = () => {
   if (!currentReportCanvas) return;
   currentReportCanvas.toBlob(async blob => {
     if (!blob) return;
-    const fname = reportMode === 'weekly' ? `고등부_주간보고_${weekDate}.png` : `고등부_월간현황_${weekDate.slice(0,7)}.png`;
+    const fname = reportMode === 'weekly' ? `고등학교_주간보고_${weekDate}.png` : `고등학교_월간현황_${statsMonth||weekDate.slice(0,7)}.png`;
     if (navigator.canShare && navigator.share) {
-      try { const f = new File([blob], fname, { type: 'image/png' }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '고등부 출석보고' }); return; } } catch {}
+      try { const f = new File([blob], fname, { type: 'image/png' }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '고등학교 출석보고' }); return; } } catch {}
     }
     if (navigator.clipboard && window.ClipboardItem) {
       try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('보고서 이미지를 복사했어요'); return; } catch {}
@@ -1540,7 +2143,7 @@ document.getElementById('btnShareReportImg').onclick = () => {
   }, 'image/png');
 };
 document.getElementById('btnCopyReportText').onclick = () => {
-  navigator.clipboard?.writeText(document.getElementById('reportTextPreview').value).then(() => toast('공식 보고서 텍스트를 복사했어요'));
+  copyText(document.getElementById('reportTextPreview').value, '공식 보고서 텍스트를 복사했어요');
 };
 </script>
 </body>
