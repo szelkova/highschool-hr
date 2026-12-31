@@ -1731,27 +1731,31 @@ function renderAdmin() {
       ` : ''}
     </div>
 
-    <!-- Collapsible Registered Headcount Editor -->
+    <!-- Collapsible Department Info & Registered Headcount Editor -->
     <details class="card" style="padding:16px 18px;">
       <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;">
-        <span>${year}년 부서별 재적 설정</span>
+        <span>${year}년 부서별 재적 · 부장 설정</span>
         <span class="muted" style="font-weight:600;">펼치기 ▾</span>
       </summary>
       <div class="stack" style="gap:10px;margin-top:14px;">
         <div class="row">
-          <span class="muted">재적 변경 후 저장 버튼을 눌러주세요</span>
-          ${isAdmin() ? `<button id="btnSaveMeta" class="btn btn-primary btn-xs">재적 저장</button>` : ''}
+          <span class="muted">카톡 보고서 표에 자동 반영됩니다 (비공개 DB 저장)</span>
+          ${isAdmin() ? `<button id="btnSaveMeta" class="btn btn-primary btn-xs">저장</button>` : ''}
         </div>
-        <div style="display:grid;grid-template-columns:1fr 68px 68px;gap:8px;padding:0 4px;" class="muted">
-          <span>부서</span><span style="text-align:right;">학생</span><span style="text-align:right;">교사</span>
-        </div>
-        <div class="stack" style="gap:6px;">
+        <div class="stack" style="gap:8px;">
           ${DEPTS.map(d => {
             const m = meta[d.id] || {}, dis = isAdmin() ? '' : 'disabled';
-            return `<div style="display:grid;grid-template-columns:1fr 68px 68px;align-items:center;gap:8px;font-size:13px;">
-              <strong style="padding-left:4px;">${d.short}</strong>
-              <input ${dis} ${!d.hasStu?'disabled':''} type="number" min="0" data-mr="${d.id}:studentReg" value="${d.hasStu?(m.studentReg||0):0}" style="height:34px;padding:0 8px;border-radius:8px;text-align:right;" />
-              <input ${dis} type="number" min="0" data-mr="${d.id}:teacherReg" value="${m.teacherReg||0}" style="height:34px;padding:0 8px;border-radius:8px;text-align:right;" />
+            return `<div class="soft stack" style="padding:10px 12px;gap:6px;">
+              <div style="display:grid;grid-template-columns:1fr 66px 66px;align-items:center;gap:6px;font-size:12.5px;">
+                <strong>${d.short}</strong>
+                <input ${dis} ${!d.hasStu?'disabled':''} type="number" min="0" data-mr="${d.id}:studentReg" value="${d.hasStu?(m.studentReg||0):0}" placeholder="학생" title="학생 재적" style="height:32px;padding:0 8px;border-radius:8px;text-align:right;font-size:12.5px;" />
+                <input ${dis} type="number" min="0" data-mr="${d.id}:teacherReg" value="${m.teacherReg||0}" placeholder="교사" title="교사 재적" style="height:32px;padding:0 8px;border-radius:8px;text-align:right;font-size:12.5px;" />
+              </div>
+              <div class="grid3" style="gap:6px;">
+                <input ${dis} type="text" maxlength="40" data-mstr="${d.id}:place" value="${esc(m.place||'')}" placeholder="예배장소" style="height:30px;padding:0 8px;border-radius:8px;font-size:12px;" />
+                <input ${dis} type="text" maxlength="40" data-mstr="${d.id}:head" value="${esc(m.head||'')}" placeholder="부장 이름" style="height:30px;padding:0 8px;border-radius:8px;font-size:12px;" />
+                <input ${dis} type="text" maxlength="40" data-mstr="${d.id}:pastor" value="${esc(m.pastor||'')}" placeholder="담당교역자" style="height:30px;padding:0 8px;border-radius:8px;font-size:12px;" />
+              </div>
             </div>`;
           }).join('')}
         </div>
@@ -1804,9 +1808,14 @@ function renderAdmin() {
         if (!departments[d]) departments[d] = { place: '-', head: '-', pastor: '-', studentReg: 0, teacherReg: 0 };
         departments[d][f] = Math.max(0, Math.round(Number(i.value || 0)));
       });
+      el.querySelectorAll('[data-mstr]').forEach(i => {
+        const [d, f] = i.getAttribute('data-mstr').split(':');
+        if (!departments[d]) departments[d] = { place: '-', head: '-', pastor: '-', studentReg: 0, teacherReg: 0 };
+        departments[d][f] = (i.value.trim() || '-').slice(0, 40);
+      });
       try {
         await setDoc(doc(db, 'yearMeta', year), { year, departments, updatedBy: currentUser.email || '', updatedAt: Timestamp.now() });
-        toast(`${year}년 부서 재적을 저장했어요`);
+        toast(`${year}년 부서 정보와 재적을 저장했어요`);
       } catch (err) { handleFirestoreError(err, 'write', 'yearMeta/' + year); }
     };
 
@@ -1870,8 +1879,8 @@ function drawWeeklyCanvas(d) {
 
   const dStu = pt ? t.student - pt.student : 0;
   const kpis = [
-    ['학생 출석', `${t.student}명`, `출석률 ${pct1(t.student,reg.studentReg)}% · 재적 ${reg.studentReg}`, pt?dStu:null],
-    ['교사 · 스태프', `${t.teacher}명`, `출석률 ${pct1(t.teacher,reg.teacherReg)}% · 재적 ${reg.teacherReg}`, pt?t.teacher-pt.teacher:null],
+    ['학생 출석', `${t.student}명`, `출석률 ${pct(t.student,reg.studentReg)}% · 재적 ${reg.studentReg}`, pt?dStu:null],
+    ['교사 · 스태프', `${t.teacher}명`, `출석률 ${pct(t.teacher,reg.teacherReg)}% · 재적 ${reg.teacherReg}`, pt?t.teacher-pt.teacher:null],
     ['전체 합계', `${t.all}명`, `총 재적 ${reg.allReg.toLocaleString()}명`, null],
     ['새친구', `${t.newFriend}명`, `올해 누적 ${cumNew}명`, null]
   ];
@@ -1891,8 +1900,9 @@ function drawWeeklyCanvas(d) {
 
   const ty = 286, tx = 50, tw = W-100, rh = 38;
   ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font=`800 15px ${F}`; ctx.fillText('부서별 출석 현황', tx, ty);
+  ctx.textAlign='right'; ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText('단위: 명', W-50, ty);
   rRect(ctx,tx,ty+12,tw,34,8); ctx.fillStyle='#f1f5f9'; ctx.fill();
-  const cols = [[tx+16,'left','부서명'],[tx+145,'left','예배장소'],[tx+300,'right','학생'],[tx+385,'center','전주대비'],[tx+475,'right','교사'],[tx+550,'right','새친구'],[tx+620,'right','등반'],[tx+tw-16,'right','합계']];
+  const cols = [[tx+16,'left','부서명'],[tx+135,'left','예배장소'],[tx+255,'left','부장'],[tx+385,'right','학생'],[tx+468,'center','전주대비'],[tx+555,'right','교사'],[tx+628,'right','새친구'],[tx+tw-16,'right','합계']];
   ctx.fillStyle='#475569'; ctx.font=`700 12px ${F}`;
   cols.forEach(c => { ctx.textAlign=c[1]; ctx.fillText(c[2],c[0],ty+34); });
 
@@ -1900,29 +1910,30 @@ function drawWeeklyCanvas(d) {
     const ry = ty+46+i*rh;
     if (i%2===1) { ctx.fillStyle='#f8fafc'; ctx.fillRect(tx,ry,tw,rh); }
     const r = w.depts[dp.id]||{}, pr = prev?(prev.depts[dp.id]||{}):null, m = meta[dp.id]||{};
-    const s = dp.hasStu?Number(r.student||0):0, tc = Number(r.teacher||0), nf = dp.hasStu?Number(r.newFriend||0):0, gr = dp.hasStu?Number(r.graduated||0):0;
+    const s = dp.hasStu?Number(r.student||0):0, tc = Number(r.teacher||0), nf = dp.hasStu?Number(r.newFriend||0):0;
     const ds = (dp.hasStu && pr) ? s - Number(pr.student||0) : null;
     ctx.textAlign='left'; ctx.fillStyle='#0f172a'; ctx.font=`700 13px ${F}`; ctx.fillText(dp.short, cols[0][0], ry+24);
-    ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(m.place||'—', cols[1][0], ry+24);
-    ctx.textAlign='right'; ctx.fillStyle=dp.hasStu?'#0f172a':'#94a3b8'; ctx.font=`700 13px ${F}`; ctx.fillText(dp.hasStu?`${s}`:'—', cols[2][0], ry+24);
+    ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(m.place||'-', cols[1][0], ry+24); ctx.fillText(m.head||'-', cols[2][0], ry+24);
+    ctx.textAlign='right'; ctx.fillStyle=dp.hasStu?'#0f172a':'#94a3b8'; ctx.font=`700 13px ${F}`; ctx.fillText(dp.hasStu?`${s}`:'-', cols[3][0], ry+24);
     ctx.textAlign='center';
     if (ds!==null) {
-      rRect(ctx,cols[3][0]-22,ry+9,44,20,10); ctx.fillStyle=ds>0?'#dcfce7':ds<0?'#fee2e2':'#e2e8f0'; ctx.fill();
-      ctx.fillStyle=ds>0?'#15803d':ds<0?'#b91c1c':'#475569'; ctx.font=`700 11px ${F}`; ctx.fillText(ds>0?`+${ds}`:`${ds}`, cols[3][0], ry+23);
-    } else { ctx.fillStyle='#94a3b8'; ctx.fillText('—', cols[3][0], ry+24); }
-    ctx.textAlign='right'; ctx.fillStyle='#334155'; ctx.font=`600 13px ${F}`; ctx.fillText(`${tc}`, cols[4][0], ry+24);
-    ctx.fillStyle=nf>0?'#1d64f2':'#94a3b8'; ctx.fillText(dp.hasStu?`${nf}`:'—', cols[5][0], ry+24);
-    ctx.fillStyle='#475569'; ctx.fillText(dp.hasStu?`${gr}`:'—', cols[6][0], ry+24);
+      rRect(ctx,cols[4][0]-22,ry+9,44,20,10); ctx.fillStyle=ds>0?'#dcfce7':ds<0?'#fee2e2':'#e2e8f0'; ctx.fill();
+      ctx.fillStyle=ds>0?'#15803d':ds<0?'#b91c1c':'#475569'; ctx.font=`700 11px ${F}`; ctx.fillText(ds>0?`+${ds}`:`${ds}`, cols[4][0], ry+23);
+    } else { ctx.fillStyle='#94a3b8'; ctx.fillText('-', cols[4][0], ry+24); }
+    ctx.textAlign='right'; ctx.fillStyle='#334155'; ctx.font=`600 13px ${F}`; ctx.fillText(`${tc}`, cols[5][0], ry+24);
+    ctx.fillStyle=nf>0?'#1d64f2':'#94a3b8'; ctx.fillText(dp.hasStu?`${nf}`:'-', cols[6][0], ry+24);
     ctx.fillStyle='#0f172a'; ctx.font=`700 13px ${F}`; ctx.fillText(`${s+tc}`, cols[7][0], ry+24);
+    ctx.strokeStyle='#f1f5f9'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(tx, ry+rh); ctx.lineTo(tx+tw, ry+rh); ctx.stroke();
   });
 
   const sy = ty+46+DEPTS.length*rh;
   rRect(ctx,tx,sy,tw,40,8); ctx.fillStyle='#eff6ff'; ctx.fill();
   ctx.fillStyle='#1e3a8a'; ctx.font=`800 13px ${F}`;
   ctx.textAlign='left'; ctx.fillText('합계', cols[0][0], sy+25);
-  ctx.textAlign='right'; ctx.fillText(`${t.student}`, cols[2][0], sy+25);
-  ctx.textAlign='center'; ctx.fillStyle=dStu>0?'#15803d':dStu<0?'#b91c1c':'#475569'; ctx.fillText(pt?(dStu>0?`+${dStu}`:`${dStu}`):'—', cols[3][0], sy+25);
-  ctx.fillStyle='#1e3a8a'; ctx.textAlign='right'; ctx.fillText(`${t.teacher}`, cols[4][0], sy+25); ctx.fillText(`${t.newFriend}`, cols[5][0], sy+25); ctx.fillText(`${t.graduated}`, cols[6][0], sy+25); ctx.fillText(`${t.all}`, cols[7][0], sy+25);
+  ctx.textAlign='right'; ctx.fillText(`${t.student}`, cols[3][0], sy+25);
+  ctx.textAlign='center'; ctx.fillStyle=dStu>0?'#15803d':dStu<0?'#b91c1c':'#475569'; ctx.fillText(pt?(dStu>0?`+${dStu}`:`${dStu}`):'-', cols[4][0], sy+25);
+  ctx.fillStyle='#1e3a8a'; ctx.textAlign='right'; ctx.fillText(`${t.teacher}`, cols[5][0], sy+25); ctx.fillText(`${t.newFriend}`, cols[6][0], sy+25); ctx.fillText(`${t.all}`, cols[7][0], sy+25);
 
   const botY = sy+62, halfW = (tw-16)/2;
   rRect(ctx,tx,botY,halfW,184,14); ctx.fillStyle='#f8fafc'; ctx.fill(); ctx.strokeStyle='#e2e8f0'; ctx.stroke();
@@ -1968,7 +1979,7 @@ function drawMonthlyCanvas(d) {
   const F = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const ym = (statsMode === 'monthly' && statsMonth) ? statsMonth : w.date.slice(0,7);
   const mWks = weeks.filter(x => x.date.startsWith(ym));
-  const S = 2, W = 960, rh = 30, H = 260 + (3 + mWks.length*3 + 5)*rh + (memo?52:0);
+  const S = 2, W = 960, rh = 30, H = 260 + (5 + mWks.length*3 + 5)*rh + (memo?52:0);
   const cv = document.createElement('canvas'); cv.width = W*S; cv.height = H*S;
   const ctx = cv.getContext('2d'); ctx.scale(S, S);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
@@ -1976,7 +1987,7 @@ function drawMonthlyCanvas(d) {
   ctx.fillText(`${year}년 고등학교 출석현황 (${Number(ym.split('-')[1])}월)`, W/2, 54);
   ctx.fillStyle='#64748b'; ctx.font=`500 12px ${F}`; ctx.fillText(`고등학교 인적자원부 · 기준일 ${w.date}`, W/2, 76);
 
-  const sx = 32, colW = [74, 72, 74, 74, 74, 74, 74, 74, 74, 74, 82, 76];
+  const sx = 32, sw = W - 64, colW = [74, 72, 74, 74, 74, 74, 74, 74, 74, 74, 82, 76];
   const colX = []; let acc = sx; colW.forEach(cw => { colX.push(acc); acc += cw; });
   function cell(ci, y, h, txt, o={}) {
     const cw = o.span ? colW.slice(ci, ci+o.span).reduce((a,b)=>a+b,0) : colW[ci], x = colX[ci];
@@ -1987,18 +1998,24 @@ function drawMonthlyCanvas(d) {
   }
   let y = 98;
   cell(0,y,rh+4,'부서명',{span:2,bg:'#1e3a8a',col:'#fff',b:1});
-  DEPTS.forEach((dp,i)=>cell(2+i,y,rh+4,dp.short,{bg:'#1e3a8a',col:'#fff',b:1,sz:11}));
+  DEPTS.forEach((dp,i)=>cell(2+i,y,rh+4,dp.id,{bg:'#1e3a8a',col:'#fff',b:1}));
   cell(10,y,rh+4,'합계(명)',{bg:'#1e3a8a',col:'#fff',b:1}); cell(11,y,rh+4,'비율(%)',{bg:'#1e3a8a',col:'#fff',b:1});
   y += rh+4;
-  cell(0,y,rh,'예배장소',{span:2,bg:'#f1f5f9',b:1});
-  DEPTS.forEach((dp,i)=>cell(2+i,y,rh,meta[dp.id]?.place||'—',{bg:'#f8fafc',sz:11}));
-  cell(10,y,rh,'—',{bg:'#f8fafc',col:'#94a3b8'}); cell(11,y,rh,'—',{bg:'#f8fafc',col:'#94a3b8'}); y += rh;
+  [
+    ['예배장소', dp => meta[dp.id]?.place || '-'],
+    ['부장', dp => meta[dp.id]?.head || '-'],
+    ['담당교역자', dp => (meta[dp.id]?.pastor || '-').replace(' 전도사','전도사').replace(' 목사','목사')]
+  ].forEach(([lb, fn]) => {
+    cell(0,y,rh,lb,{span:2,bg:'#f1f5f9',b:1,col:'#334155'});
+    DEPTS.forEach((dp,i)=>cell(2+i,y,rh,fn(dp),{bg:'#f8fafc',sz:11}));
+    cell(10,y,rh,'-',{bg:'#f8fafc',col:'#94a3b8'}); cell(11,y,rh,'-',{bg:'#f8fafc',col:'#94a3b8'}); y += rh;
+  });
   cell(0,y,rh,`${year.slice(2)}년 학생재적`,{span:2,bg:'#fef9c3',b:1});
-  DEPTS.forEach((dp,i)=>cell(2+i,y,rh,dp.hasStu?(meta[dp.id]?.studentReg||0):'—',{bg:'#fef9c3',b:1}));
-  cell(10,y,rh,reg.studentReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'—',{bg:'#fef9c3'}); y += rh;
+  DEPTS.forEach((dp,i)=>cell(2+i,y,rh,dp.hasStu?(meta[dp.id]?.studentReg||0):'-',{bg:'#fef9c3',b:1}));
+  cell(10,y,rh,reg.studentReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'-',{bg:'#fef9c3'}); y += rh;
   cell(0,y,rh,`${year.slice(2)}년 교사재적`,{span:2,bg:'#fef9c3',b:1});
   DEPTS.forEach((dp,i)=>cell(2+i,y,rh,meta[dp.id]?.teacherReg||0,{bg:'#fef9c3',b:1}));
-  cell(10,y,rh,reg.teacherReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'—',{bg:'#fef9c3'}); y += rh;
+  cell(10,y,rh,reg.teacherReg,{bg:'#fef9c3',b:1}); cell(11,y,rh,'-',{bg:'#fef9c3'}); y += rh;
 
   const sS={}, sT={}, sN={}, sG={};
   DEPTS.forEach(dp=>{sS[dp.id]=0;sT[dp.id]=0;sN[dp.id]=0;sG[dp.id]=0;});
@@ -2009,28 +2026,32 @@ function drawMonthlyCanvas(d) {
     DEPTS.forEach((dp,i)=>{
       const r = mw.depts[dp.id]||{};
       sS[dp.id]+=Number(r.student||0); sT[dp.id]+=Number(r.teacher||0); sN[dp.id]+=Number(r.newFriend||0); sG[dp.id]+=Number(r.graduated||0);
-      cell(2+i,y,rh,dp.hasStu?(r.student||0):'—',{bg,b:sel}); cell(2+i,y+rh,rh,r.teacher||0,{bg,b:sel});
-      cell(2+i,y+rh*2,rh,dp.hasStu?`${r.newFriend||0}/${r.graduated||0}`:'—',{bg,col:'#475569'});
+      cell(2+i,y,rh,dp.hasStu?(r.student||0):'-',{bg,b:sel}); cell(2+i,y+rh,rh,r.teacher||0,{bg,b:sel});
+      cell(2+i,y+rh*2,rh,dp.hasStu?`${r.newFriend||0}/${r.graduated||0}`:'-',{bg,col:'#475569'});
     });
     cell(10,y,rh,mt.student,{bg,b:1}); cell(10,y+rh,rh,mt.teacher,{bg,b:1}); cell(10,y+rh*2,rh,`${mt.newFriend}/${mt.graduated}`,{bg});
-    cell(11,y,rh,`${pct1(mt.student,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
-    cell(11,y+rh,rh,`${pct1(mt.teacher,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
-    cell(11,y+rh*2,rh,'—',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
+    cell(11,y,rh,`${pct(mt.student,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
+    cell(11,y+rh,rh,`${pct(mt.teacher,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1});
+    cell(11,y+rh*2,rh,'-',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
   });
   const cnt = Math.max(1, mWks.length);
   const aS = Math.round(mWks.reduce((a,x)=>a+totals(x).student,0)/cnt), aT = Math.round(mWks.reduce((a,x)=>a+totals(x).teacher,0)/cnt);
   const tN = Object.values(sN).reduce((a,b)=>a+b,0), tG = Object.values(sG).reduce((a,b)=>a+b,0);
   cell(0,y,rh*3,'평균',{bg:'#f1f5f9',b:1}); cell(1,y,rh,'학생',{bg:'#f8fafc',b:1}); cell(1,y+rh,rh,'교사',{bg:'#f8fafc',b:1}); cell(1,y+rh*2,rh,'새친구/등반',{bg:'#f8fafc',sz:11});
   DEPTS.forEach((dp,i)=>{
-    cell(2+i,y,rh,dp.hasStu?Math.round(sS[dp.id]/cnt):'—',{bg:'#f8fafc',b:1}); cell(2+i,y+rh,rh,Math.round(sT[dp.id]/cnt),{bg:'#f8fafc',b:1});
-    cell(2+i,y+rh*2,rh,dp.hasStu?`${(sN[dp.id]/cnt).toFixed(1)}/${(sG[dp.id]/cnt).toFixed(1)}`:'—',{bg:'#f8fafc',sz:11});
+    cell(2+i,y,rh,dp.hasStu?Math.round(sS[dp.id]/cnt):'-',{bg:'#f8fafc',b:1}); cell(2+i,y+rh,rh,Math.round(sT[dp.id]/cnt),{bg:'#f8fafc',b:1});
+    cell(2+i,y+rh*2,rh,dp.hasStu?`${(sN[dp.id]/cnt).toFixed(1)}/${(sG[dp.id]/cnt).toFixed(1)}`:'-',{bg:'#f8fafc',sz:11});
   });
   cell(10,y,rh,aS,{bg:'#f8fafc',b:1}); cell(10,y+rh,rh,aT,{bg:'#f8fafc',b:1}); cell(10,y+rh*2,rh,`${(tN/cnt).toFixed(1)}/${(tG/cnt).toFixed(1)}`,{bg:'#f8fafc',sz:11});
-  cell(11,y,rh,`${pct1(aS,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh,rh,`${pct1(aT,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh*2,rh,'—',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
+  cell(11,y,rh,`${pct(aS,reg.studentReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh,rh,`${pct(aT,reg.teacherReg)}%`,{bg:'#0f172a',col:'#fff',b:1}); cell(11,y+rh*2,rh,'-',{bg:'#0f172a',col:'#94a3b8'}); y += rh*3;
   cell(0,y,rh*2,'합계',{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(1,y,rh,'새친구 합계',{bg:'#eff6ff',b:1,sz:11}); cell(1,y+rh,rh,'등반 합계',{bg:'#eff6ff',b:1,sz:11});
-  DEPTS.forEach((dp,i)=>{ cell(2+i,y,rh,dp.hasStu?sN[dp.id]:'—',{bg:'#eff6ff',b:1}); cell(2+i,y+rh,rh,dp.hasStu?sG[dp.id]:'—',{bg:'#eff6ff',b:1}); });
-  cell(10,y,rh,tN,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(10,y+rh,rh,tG,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(11,y,rh,'—',{bg:'#eff6ff'}); cell(11,y+rh,rh,'—',{bg:'#eff6ff'});
-  if (memo) { ctx.textAlign='left'; ctx.fillStyle='#1e40af'; ctx.font=`700 12px ${F}`; ctx.fillText(`특이사항: ${memo}`, sx, y+rh*2+30); }
+  DEPTS.forEach((dp,i)=>{ cell(2+i,y,rh,dp.hasStu?sN[dp.id]:'-',{bg:'#eff6ff',b:1}); cell(2+i,y+rh,rh,dp.hasStu?sG[dp.id]:'-',{bg:'#eff6ff',b:1}); });
+  cell(10,y,rh,tN,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(10,y+rh,rh,tG,{bg:'#eff6ff',b:1,col:'#1e3a8a'}); cell(11,y,rh,'-',{bg:'#eff6ff'}); cell(11,y+rh,rh,'-',{bg:'#eff6ff'});
+  y += rh*2;
+  if (memo) {
+    rRect(ctx, sx, y+14, sw, 36, 8); ctx.fillStyle='#eff6ff'; ctx.fill();
+    ctx.textAlign='left'; ctx.fillStyle='#1e40af'; ctx.font=`700 12px ${F}`; ctx.fillText(`특이사항: ${memo}`, sx+14, y+36);
+  }
   return cv;
 }
 
@@ -2041,9 +2062,9 @@ function buildFormalText(d) {
   const lines = [
     `[고등학교 주간 출석보고]`, `일시 : ${fmtFullKr(w.date)}`, `제출 : ${t.submittedCount}/8개 부서`, `━━━━━━━━━━━━━━━━━━`,
     `■ 전체 요약`,
-    `• 학생 출석 : ${t.student}명 (출석률 ${pct1(t.student,reg.studentReg)}%${pt?`, 전주대비 ${sg(ds)}`:''})`,
-    `• 교사/스태프 : ${t.teacher}명 (출석률 ${pct1(t.teacher,reg.teacherReg)}%${pt?`, 전주대비 ${sg(dt)}`:''})`,
-    `• 전체 합계 : ${t.all}명 / 총 재적 ${reg.allReg.toLocaleString()}명 (${pct1(t.all,reg.allReg)}%)`,
+    `• 학생 출석 : ${t.student}명 (출석률 ${pct(t.student,reg.studentReg)}%${pt?`, 전주대비 ${sg(ds)}`:''})`,
+    `• 교사/스태프 : ${t.teacher}명 (출석률 ${pct(t.teacher,reg.teacherReg)}%${pt?`, 전주대비 ${sg(dt)}`:''})`,
+    `• 전체 합계 : ${t.all}명 / 총 재적 ${reg.allReg.toLocaleString()}명 (${pct(t.all,reg.allReg)}%)`,
     `• 새친구 : 금주 ${t.newFriend}명 (연간 누적 ${cumNew}명) · 등반 ${t.graduated}명`, ``,
     `■ 부서별 현황 (학생 / 교사)`,
     ...DEPTS.map(dp => {
@@ -2067,10 +2088,17 @@ function renderReportPage() {
   const isT = reportMode === 'text';
   document.getElementById('reportImgPanel').classList.toggle('hidden', isT);
   document.getElementById('reportTextPanel').classList.toggle('hidden', !isT);
-  if (isT) document.getElementById('reportTextPreview').value = buildFormalText(d);
-  else {
-    currentReportCanvas = reportMode === 'weekly' ? drawWeeklyCanvas(d) : drawMonthlyCanvas(d);
-    document.getElementById('reportImgPreview').src = currentReportCanvas.toDataURL('image/png');
+  if (isT) {
+    document.getElementById('reportTextPreview').value = buildFormalText(d);
+  } else {
+    const drawNow = () => {
+      currentReportCanvas = reportMode === 'weekly' ? drawWeeklyCanvas(d) : drawMonthlyCanvas(d);
+      document.getElementById('reportImgPreview').src = currentReportCanvas.toDataURL('image/png');
+    };
+    drawNow();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(drawNow);
+    }
   }
 }
 function openReportPage() {
