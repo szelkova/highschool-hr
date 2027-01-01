@@ -8,30 +8,33 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
-      --bg: #f5f7fb;
+      --bg: #f3f6fb;
       --card: #ffffff;
-      --soft: #f1f4f9;
-      --soft-hover: #e8edf5;
-      --border: #e6ebf2;
-      --border-strong: #d5dde8;
-      --text: #111827;
-      --text-sub: #374151;
-      --muted: #6b7280;
+      --soft: #eef2f8;
+      --soft-hover: #e2e8f2;
+      --border: #dfe6f0;
+      --border-strong: #c8d3e3;
+      --text: #0f172a;
+      --text-sub: #334155;
+      --muted: #475569;
       --primary: #1d64f2;
       --primary-hover: #1754d3;
       --primary-fg: #ffffff;
-      --primary-soft: #eef4ff;
-      --success: #059669;
-      --success-soft: #ecfdf5;
+      --primary-soft: #e8f1ff;
+      --success: #047857;
+      --success-soft: #e6f7ef;
       --error: #dc2626;
-      --error-soft: #fef2f2;
-      --warn: #d97706;
-      --warn-soft: #fffbeb;
-      --radius-card: 16px;
-      --radius-ctrl: 10px;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --nav-h: 62px;
+      --error-soft: #feecec;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --radius-card: 18px;
+      --radius-ctrl: 12px;
+      --shadow-card: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --nav-h: 68px;
     }
+
+    html { font-size: 16px; }
+    html.large-text { font-size: 18.5px; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; }
@@ -39,9 +42,9 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      letter-spacing: -0.02em;
+      font-size: 1rem;
+      line-height: 1.55;
+      letter-spacing: -0.015em;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -58,103 +61,110 @@
     /* Top App Bar */
     .app-header {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .app-header-inner {
       max-width: 680px; margin: 0 auto;
-      height: 54px; padding: 0 16px;
+      min-height: 58px; padding: 6px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-icon {
-      width: 28px; height: 28px; border-radius: 8px;
+      width: 32px; height: 32px; border-radius: 9px;
       background: var(--primary); color: #fff;
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
-    .brand-title { font-size: 14.5px; font-weight: 800; color: var(--text); white-space: nowrap; }
-    .brand-sub { font-size: 13.5px; font-weight: 500; color: var(--text-sub); white-space: nowrap; }
+    .brand-title { font-size: 1rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .brand-sub { font-size: 0.9rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
     .brand-badge {
       display: inline-flex; align-items: center; gap: 4px;
-      height: 21px; padding: 0 6px; border-radius: 6px;
-      background: var(--soft); color: var(--muted);
-      font-size: 10.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+      height: 24px; padding: 0 8px; border-radius: 6px;
+      background: var(--soft); color: var(--text-sub);
+      font-size: 0.72rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;
     }
-    .live-dot { width: 5px; height: 5px; border-radius: 999px; background: var(--success); display: inline-block; }
+    .live-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--success); display: inline-block; }
 
-    .hdr-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .year-select {
-      width: auto; height: 30px; padding: 0 6px 0 8px;
-      border: 1px solid var(--border); border-radius: 8px;
+      width: auto; height: 36px; padding: 0 8px 0 10px;
+      border: 1px solid var(--border-strong); border-radius: 9px;
       background: var(--card); color: var(--text);
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
     }
+    .font-btn {
+      height: 36px; padding: 0 10px; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+      font-size: 0.82rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .font-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .icon-btn {
-      width: 32px; height: 32px; border-radius: 8px; border: 0;
-      background: transparent; color: var(--text-sub);
+      width: 36px; height: 36px; border-radius: 9px; border: 0;
+      background: var(--soft); color: var(--text);
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
     }
-    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .icon-btn:hover { background: var(--soft-hover); }
 
     .toast-wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 10px; }
     .toast-bar {
-      padding: 9px 14px; border-radius: 10px;
-      background: #111827; color: #ffffff;
-      font-size: 12px; font-weight: 600; text-align: center;
+      padding: 11px 16px; border-radius: 12px;
+      background: #0f172a; color: #ffffff;
+      font-size: 0.88rem; font-weight: 700; text-align: center;
     }
 
     /* Main Content */
     .main-wrap {
       max-width: 680px; margin: 0 auto;
-      padding: 18px 16px calc(var(--nav-h) + 34px + env(safe-area-inset-bottom, 0px));
+      padding: 20px 16px calc(var(--nav-h) + 38px + env(safe-area-inset-bottom, 0px));
     }
     .page-head {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
     }
-    .page-title { margin: 0; font-size: 21px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
+    .page-title { margin: 0; font-size: 1.45rem; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
     .date-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      height: 36px; padding: 0 10px 0 11px;
+      height: 40px; padding: 0 12px;
       background: var(--card); border: 1px solid var(--border-strong);
-      border-radius: 10px; color: var(--text);
-      box-shadow: 0 1px 1px rgba(15,23,42,0.03);
+      border-radius: 11px; color: var(--text);
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
     }
-    .date-pill svg { color: var(--muted); flex-shrink: 0; }
+    .date-pill svg { color: var(--text-sub); flex-shrink: 0; }
     .date-pill select, .date-pill input[type="date"] {
-      width: auto; height: 32px; border: 0; background: transparent;
-      padding: 0 2px; font-size: 13px; font-weight: 700; color: var(--text);
+      width: auto; height: 36px; border: 0; background: transparent;
+      padding: 0 2px; font-size: 0.92rem; font-weight: 700; color: var(--text);
       outline: none; cursor: pointer;
     }
 
     /* Segmented Toggle */
     .seg {
-      display: inline-flex; align-items: center; gap: 2px;
-      padding: 3px; border-radius: 10px; background: #eaedf3;
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 4px; border-radius: 12px; background: #e3e8f0;
     }
     .seg-full { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
     .seg-btn {
-      height: 32px; padding: 0 13px; border: 0; border-radius: 8px;
-      background: transparent; color: var(--muted);
-      font-size: 13px; font-weight: 700; cursor: pointer;
+      height: 38px; padding: 0 15px; border: 0; border-radius: 9px;
+      background: transparent; color: var(--text-sub);
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
       white-space: nowrap;
       transition: background 0.15s, color 0.15s;
     }
     .seg-btn.active {
       background: var(--card); color: var(--primary);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
     }
 
     /* Buttons */
     .action-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
-      height: 42px; padding: 0 16px; border-radius: var(--radius-ctrl);
-      border: 1px solid transparent; font-size: 13.5px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 46px; padding: 0 18px; border-radius: var(--radius-ctrl);
+      border: 1px solid transparent; font-size: 0.95rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       cursor: pointer; white-space: nowrap; text-decoration: none;
       transition: background 0.15s, border-color 0.15s;
     }
@@ -167,35 +177,36 @@
     .btn-tint { background: var(--primary-soft); color: var(--primary); }
     .btn-danger { background: var(--error-soft); color: var(--error); }
     .btn-success { background: var(--success-soft); color: var(--success); }
-    .btn-sm { height: 36px; padding: 0 12px; font-size: 13px; border-radius: 9px; }
-    .btn-xs { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { height: 40px; padding: 0 14px; font-size: 0.88rem; border-radius: 10px; }
+    .btn-xs { height: 34px; padding: 0 12px; font-size: 0.82rem; border-radius: 9px; }
 
     /* Cards & Grids */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
-      padding: 18px;
+      padding: 20px;
       box-shadow: var(--shadow-card);
       overflow: hidden;
     }
-    .soft { background: var(--soft); border-radius: 12px; }
-    .stack { display: flex; flex-direction: column; gap: 14px; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .soft { background: var(--soft); border-radius: 13px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .grid2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
 
-    .kicker { font-size: 12px; font-weight: 500; color: var(--muted); }
-    .muted { font-size: 12px; color: var(--muted); }
-    .blue-sub { font-size: 13.5px; font-weight: 700; color: var(--primary); }
+    .kicker { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .muted { font-size: 0.85rem; color: var(--muted); }
+    .blue-sub { font-size: 0.96rem; font-weight: 800; color: var(--primary); }
+    .sec-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
 
     /* Notice Banner */
     .notice {
-      padding: 11px 14px; border-radius: 12px;
+      padding: 13px 15px; border-radius: 13px;
       background: var(--primary-soft); color: #1e40af;
-      font-size: 12.5px; line-height: 1.55;
+      font-size: 0.88rem; font-weight: 600; line-height: 1.55;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .notice-warn { background: var(--warn-soft); color: #92400e; }
@@ -203,130 +214,130 @@
     /* Chips */
     .chip {
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      height: 24px; padding: 0 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      height: 28px; padding: 0 11px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; white-space: nowrap;
     }
-    .chip-delta { min-width: 42px; }
-    .chip-status { min-width: 58px; }
+    .chip-delta { min-width: 48px; }
+    .chip-status { min-width: 64px; }
     .chip-blue { background: var(--primary-soft); color: var(--primary); }
     .chip-green { background: var(--success-soft); color: var(--success); }
     .chip-red { background: var(--error-soft); color: var(--error); }
-    .chip-gray { background: var(--soft); color: var(--muted); }
+    .chip-gray { background: var(--soft); color: var(--text-sub); }
     .chip-warn { background: var(--warn-soft); color: var(--warn); }
 
-    /* Sticky-Column Stat Table */
+    /* Sticky-Column Stat Table (Big, crisp, readable) */
     .tbl-wrap {
       overflow-x: auto;
-      margin: 14px -18px 0;
+      margin: 16px -20px 0;
       border-top: 1px solid var(--border);
       -webkit-overflow-scrolling: touch;
     }
     table.stat-tbl {
       width: 100%; border-collapse: separate; border-spacing: 0;
-      font-size: 13.5px; white-space: nowrap;
+      font-size: 0.96rem; white-space: nowrap;
     }
     table.stat-tbl th, table.stat-tbl td {
-      padding: 11.5px 11px;
-      border-bottom: 1px solid #f0f3f8;
+      padding: 13px 12px;
+      border-bottom: 1px solid #edf1f7;
       text-align: right;
     }
     table.stat-tbl th {
-      font-size: 12px; font-weight: 600; color: var(--muted);
-      background: #fafbfd; padding: 10px 11px;
+      font-size: 0.84rem; font-weight: 700; color: var(--muted);
+      background: #f8fafd; padding: 11px 12px;
     }
     table.stat-tbl th:first-child, table.stat-tbl td:first-child {
       position: sticky; left: 0; z-index: 2;
-      text-align: left; padding-left: 18px; padding-right: 14px;
+      text-align: left; padding-left: 20px; padding-right: 16px;
       background: var(--card);
     }
-    table.stat-tbl th:first-child { background: #fafbfd; }
-    table.stat-tbl td:first-child { font-weight: 600; color: var(--text); }
-    table.stat-tbl td:last-child, table.stat-tbl th:last-child { padding-right: 18px; }
-    table.stat-tbl td.dash { color: #b6bfcc; }
+    table.stat-tbl th:first-child { background: #f8fafd; }
+    table.stat-tbl td:first-child { font-weight: 700; color: var(--text); }
+    table.stat-tbl td:last-child, table.stat-tbl th:last-child { padding-right: 20px; }
+    table.stat-tbl td.dash { color: #94a3b8; }
     table.stat-tbl tr.total-row td {
-      background: #f0f6ff; font-weight: 800; color: var(--text);
-      border-top: 1px solid #dbe8ff; border-bottom: 0;
+      background: #eaf2ff; font-weight: 800; color: var(--text);
+      border-top: 1.5px solid #cfe0ff; border-bottom: 0;
     }
-    table.stat-tbl tr.total-row td:first-child { background: #f0f6ff; }
-    table.stat-tbl td.pos { color: var(--success); font-weight: 700; }
-    table.stat-tbl td.neg { color: var(--error); font-weight: 700; }
+    table.stat-tbl tr.total-row td:first-child { background: #eaf2ff; }
+    table.stat-tbl td.pos { color: var(--success); font-weight: 800; }
+    table.stat-tbl td.neg { color: var(--error); font-weight: 800; }
 
     .card-footnote {
-      margin-top: 14px; padding-top: 12px;
-      border-top: 1px solid #f0f3f8;
-      font-size: 12px; line-height: 1.65; color: var(--muted);
+      margin-top: 16px; padding-top: 13px;
+      border-top: 1px solid #edf1f7;
+      font-size: 0.84rem; line-height: 1.65; color: var(--muted);
     }
     .summary-pre {
       margin: 0; white-space: pre-wrap; word-break: keep-all;
-      font-family: inherit; font-size: 14px; line-height: 1.75; color: var(--text);
+      font-family: inherit; font-size: 0.98rem; line-height: 1.8; color: var(--text);
     }
 
     /* Inputs */
     input, select, textarea {
       width: 100%; min-width: 0; max-width: 100%;
-      border: 1px solid var(--border-strong); border-radius: 10px;
-      padding: 0 12px; font-size: 13.5px; background: var(--card); color: var(--text);
+      border: 1.5px solid var(--border-strong); border-radius: 11px;
+      padding: 0 13px; font-size: 0.95rem; background: var(--card); color: var(--text);
     }
-    input, select { height: 40px; }
-    textarea { padding: 10px 12px; }
+    input, select { height: 44px; }
+    textarea { padding: 12px 13px; }
     input:focus, select:focus, textarea:focus {
       outline: none; border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 100, 242, 0.12);
+      box-shadow: 0 0 0 3px rgba(29, 100, 242, 0.14);
     }
     input:disabled, select:disabled { background: var(--soft); color: var(--muted); }
 
     /* Pills & Steppers */
-    .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .pills { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
     .pill {
-      height: 34px; padding: 0 12px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text-sub);
-      font-size: 12.5px; font-weight: 700; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 5px;
+      height: 38px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+      font-size: 0.88rem; font-weight: 700; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
       cursor: pointer; flex-shrink: 0;
     }
     .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .pill-dark { border: 0; background: var(--soft); color: var(--muted); justify-content: center; }
+    .pill-dark { border: 0; background: var(--soft); color: var(--text-sub); justify-content: center; }
     .pill-dark.active { background: var(--text); color: #fff; }
-    .pill-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--success); }
+    .pill-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--success); }
     .pill.active .pill-dot { background: #a7f3d0; }
 
     .stepper {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--soft); border-radius: 12px; padding: 10px 14px;
+      background: var(--soft); border-radius: 13px; padding: 12px 14px;
     }
     .sbtn {
-      width: 36px; height: 36px; border-radius: 9px;
-      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
-      font-size: 17px; font-weight: 700; cursor: pointer;
+      width: 42px; height: 42px; border-radius: 10px;
+      border: 1.5px solid var(--border-strong); background: var(--card); color: var(--text);
+      font-size: 1.25rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .sinp {
-      width: 60px; height: 36px; text-align: center; padding: 0;
-      font-size: 15px; font-weight: 800; border-radius: 9px; flex-shrink: 0;
+      width: 70px; height: 42px; text-align: center; padding: 0;
+      font-size: 1.1rem; font-weight: 800; border-radius: 10px; flex-shrink: 0;
     }
 
-    .bar-bg { height: 7px; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 6px; }
+    .bar-bg { height: 9px; border-radius: 999px; background: var(--soft); overflow: hidden; margin-top: 8px; }
     .bar-fg { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.25s ease; }
 
     /* Member List */
     .avatar {
-      width: 40px; height: 40px; border-radius: 999px;
+      width: 44px; height: 44px; border-radius: 999px;
       background: var(--primary-soft); color: var(--primary);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 14px; flex-shrink: 0;
+      font-weight: 800; font-size: 1rem; flex-shrink: 0;
     }
     .list-item {
       width: 100%; border: 0; background: transparent; color: var(--text);
-      padding: 13px 18px; border-bottom: 1px solid #f0f3f8;
+      padding: 15px 18px; border-bottom: 1px solid #edf1f7;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       text-align: left; cursor: pointer;
     }
     .list-item:last-child { border-bottom: 0; }
-    .list-item:hover { background: #fafbfd; }
+    .list-item:hover { background: #f8fafd; }
 
     .app-footer {
-      text-align: center; font-size: 11.5px; color: #8b95a5;
-      margin-top: 18px; padding: 0 12px; line-height: 1.55;
+      text-align: center; font-size: 0.8rem; color: var(--muted);
+      margin-top: 20px; padding: 0 12px; line-height: 1.6;
     }
 
     /* Fixed Bottom Navigation */
@@ -345,14 +356,14 @@
     .bnav-btn {
       position: relative; border: 0; background: transparent;
       color: var(--muted); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      padding: 6px 2px 4px; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 6px 2px 4px; font-size: 0.78rem; font-weight: 700;
     }
-    .bnav-btn svg { width: 21px; height: 21px; stroke-width: 1.9; }
+    .bnav-btn svg { width: 23px; height: 23px; stroke-width: 2; }
     .bnav-btn.active { color: var(--primary); font-weight: 800; }
     .bnav-btn.active::before {
       content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-      width: 34px; height: 3px; border-radius: 0 0 4px 4px; background: var(--primary);
+      width: 36px; height: 3.5px; border-radius: 0 0 4px 4px; background: var(--primary);
     }
 
     @media print {
@@ -401,22 +412,22 @@
       <div class="app-header-inner">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 4v10"/><path d="M8.5 8h7"/><path d="M4 19.5c2.5-1.5 5.5-1.5 8 0 2.5-1.5 5.5-1.5 8 0"/>
             </svg>
           </div>
-          <span class="brand-title">고등학교</span>
-          <span class="brand-sub">인적자원부</span>
+          <span class="brand-title">고등부</span>
           <span id="roleBadge" class="brand-badge"><span class="live-dot"></span>실시간</span>
         </div>
         <div class="hdr-actions">
+          <button id="btnFontToggle" class="font-btn" title="글자 크게 보기" aria-label="글자 크게 보기">큰글씨</button>
           <select id="yearSel" class="year-select" aria-label="연도 선택">
             <option value="2027" selected>2027년</option>
             <option value="2026">2026년</option>
             <option value="2025">2025년</option>
           </select>
           <button id="btnTopReport" class="icon-btn" title="카톡 보고서 이미지" aria-label="카톡 보고서 이미지">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
             </svg>
           </button>
@@ -439,26 +450,26 @@
         <div class="card stack">
           <div class="row" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
             <button id="btnCloseReport" class="btn btn-outline btn-xs">← 뒤로</button>
-            <strong style="font-size:15.5px;">카톡 보고서 만들기</strong>
+            <strong class="sec-title">카톡 보고서 만들기</strong>
             <span style="width:54px;"></span>
           </div>
           <div class="seg" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);">
-            <button data-rmode="weekly" class="seg-btn rmode-btn active" style="font-size:12.5px;">주간 이미지</button>
-            <button data-rmode="monthly" class="seg-btn rmode-btn" style="font-size:12.5px;">월간표 이미지</button>
-            <button data-rmode="text" class="seg-btn rmode-btn" style="font-size:12.5px;">공식 텍스트</button>
+            <button data-rmode="weekly" class="seg-btn rmode-btn active" style="font-size:0.84rem;padding:0 6px;">주간 이미지</button>
+            <button data-rmode="monthly" class="seg-btn rmode-btn" style="font-size:0.84rem;padding:0 6px;">월간표 이미지</button>
+            <button data-rmode="text" class="seg-btn rmode-btn" style="font-size:0.84rem;padding:0 6px;">공식 텍스트</button>
           </div>
-          <input id="reportMemo" type="text" placeholder="특이사항 한 줄 메모 (선택 · 예: 2027년 4부 예배 신설)" style="font-size:12.5px;" />
+          <input id="reportMemo" type="text" placeholder="특이사항 한 줄 메모 (선택)" />
           <div id="reportImgPanel" class="stack" style="gap:12px;">
             <div class="soft" style="padding:8px;">
               <img id="reportImgPreview" alt="보고서 미리보기" style="width:100%;height:auto;border-radius:8px;display:block;" />
             </div>
             <div class="grid2">
-              <button id="btnDownloadReportImg" class="btn btn-outline">이미지 저장 (PNG)</button>
-              <button id="btnShareReportImg" class="btn btn-primary">이미지 복사 · 공유</button>
+              <button id="btnDownloadReportImg" class="btn btn-outline">이미지 저장</button>
+              <button id="btnShareReportImg" class="btn btn-primary">복사 · 공유</button>
             </div>
           </div>
           <div id="reportTextPanel" class="stack hidden" style="gap:12px;">
-            <textarea id="reportTextPreview" rows="16" style="font-size:12.5px;line-height:1.6;"></textarea>
+            <textarea id="reportTextPreview" rows="16" style="font-size:0.9rem;line-height:1.7;"></textarea>
             <button id="btnCopyReportText" class="btn btn-primary" style="width:100%;">보고서 텍스트 복사</button>
           </div>
         </div>
@@ -1072,33 +1083,32 @@ function renderHome() {
 
       <div class="row" style="align-items:flex-end;">
         <div>
-          <div class="muted" style="font-weight:600;margin-bottom:2px;">학생 출석</div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span class="tabular" style="font-size:34px;font-weight:800;line-height:1;letter-spacing:-0.03em;">${t.student}<span style="font-size:15px;font-weight:600;color:var(--muted);margin-left:2px;">명</span></span>
+          <div class="muted" style="font-weight:700;margin-bottom:4px;">학생 출석</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="tabular" style="font-size:2.55rem;font-weight:800;line-height:1;letter-spacing:-0.03em;">${t.student}<span style="font-size:1.1rem;font-weight:700;color:var(--muted);margin-left:3px;">명</span></span>
             ${pt ? diffBadge(diffStu) : ''}
           </div>
         </div>
-        <div class="muted tabular" style="text-align:right;line-height:1.55;">
+        <div class="muted tabular" style="text-align:right;line-height:1.6;">
           <div>학생 재적 ${reg.studentReg ? reg.studentReg.toLocaleString() + '명' : '미입력'}</div>
-          <strong style="color:var(--text);">출석률 ${pct1Str(t.student, reg.studentReg)}</strong>
+          <strong style="color:var(--text);font-size:0.95rem;">출석률 ${pct1Str(t.student, reg.studentReg)}</strong>
         </div>
       </div>
 
-      <div class="grid3">
-        <div class="soft" style="padding:11px 12px;">
-          <div class="muted">교사·스태프</div>
-          <div class="tabular" style="margin-top:3px;font-size:16px;font-weight:800;">${t.teacher}명</div>
-          <div class="muted tabular">${pctStr(t.teacher, reg.teacherReg)}</div>
+      <div class="grid2">
+        <div class="soft" style="padding:14px 15px;">
+          <div class="muted" style="font-weight:600;">교사 · 스태프</div>
+          <div class="row tabular" style="margin-top:6px;align-items:baseline;">
+            <strong style="font-size:1.25rem;">${t.teacher}명</strong>
+            <span class="muted" style="font-weight:700;">${pctStr(t.teacher, reg.teacherReg)}</span>
+          </div>
         </div>
-        <div class="soft" style="padding:11px 12px;">
-          <div class="muted">새친구</div>
-          <div class="tabular" style="margin-top:3px;font-size:16px;font-weight:800;color:var(--primary);">${t.newFriend}명</div>
-          <div class="muted tabular">누적 ${cumNew}명</div>
-        </div>
-        <div class="soft" style="padding:11px 12px;">
-          <div class="muted">등반</div>
-          <div class="tabular" style="margin-top:3px;font-size:16px;font-weight:800;">${t.graduated}명</div>
-          <div class="muted tabular">결석 ${t.lostSheep}명</div>
+        <div class="soft" style="padding:14px 15px;">
+          <div class="muted" style="font-weight:600;">새친구 · 등반</div>
+          <div class="row tabular" style="margin-top:6px;align-items:baseline;">
+            <strong style="font-size:1.25rem;color:var(--primary);">${t.newFriend}명</strong>
+            <span class="muted" style="font-weight:700;">누적 ${cumNew} · 등반 ${t.graduated}</span>
+          </div>
         </div>
       </div>
 
@@ -1109,15 +1119,15 @@ function renderHome() {
     </div>
 
     <!-- Submission Status Card -->
-    <div class="card stack" style="gap:10px;">
+    <div class="card stack" style="gap:12px;">
       <div class="row">
-        <strong style="font-size:14.5px;">부서별 제출 현황</strong>
-        <span class="muted tabular">${t.submittedCount} / ${t.totalDepts} 완료</span>
+        <strong class="sec-title">부서별 제출 현황</strong>
+        <span class="muted tabular" style="font-weight:700;">${t.submittedCount} / ${t.totalDepts} 완료</span>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
         ${deptsList.map(d => {
           const ok = w.submitted && w.submitted[d.id];
-          return `<button data-jdept="${d.id}" class="chip ${ok ? 'chip-green' : 'chip-gray'}" style="border:0;cursor:pointer;height:28px;padding:0 10px;">
+          return `<button data-jdept="${d.id}" class="chip ${ok ? 'chip-green' : 'chip-gray'}" style="border:0;cursor:pointer;height:32px;padding:0 12px;font-size:0.84rem;">
             ${ok ? '✓' : '·'} ${deptShortTbl(d)}
           </button>`;
         }).join('')}
@@ -1125,9 +1135,9 @@ function renderHome() {
     </div>
 
     <!-- Weekly Trend Chart -->
-    <div class="card stack" style="gap:10px;">
+    <div class="card stack" style="gap:12px;">
       <div class="row">
-        <strong style="font-size:14.5px;">학생 출석 추이</strong>
+        <strong class="sec-title">학생 출석 추이</strong>
         ${weeks.length > 6 ? `<button id="btnRng" class="btn btn-xs btn-tint">${showAllWeeksChart ? '최근 6주' : `전체 ${weeks.length}주`}</button>` : `<span class="muted">점을 눌러 주차 선택</span>`}
       </div>
       <div class="${showAllWeeksChart ? 'no-scrollbar' : ''}" style="${showAllWeeksChart ? 'overflow-x:auto;' : ''}">
@@ -1136,44 +1146,50 @@ function renderHome() {
     </div>
 
     <!-- Dept Breakdown -->
-    <div class="card stack" style="gap:13px;">
+    <div class="card stack" style="gap:16px;">
       <div class="row">
-        <strong style="font-size:14.5px;">부서별 학생 출석 (${stuDepts.length}개 부서)</strong>
-        <button id="btnSeeStats" class="btn btn-xs btn-soft">전체 표 보기 →</button>
+        <strong class="sec-title">부서별 학생 출석 (${stuDepts.length}개)</strong>
+        <button id="btnSeeStats" class="btn btn-xs btn-soft">표 보기 →</button>
       </div>
       ${stuDepts.map(d => {
         const cur = Number(w.depts[d.id]?.student || 0), prv = prev ? Number(prev.depts[d.id]?.student || 0) : cur;
         return `<div data-jdept="${d.id}" style="cursor:pointer;">
           <div class="row">
             <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-              <strong style="width:74px;flex-shrink:0;font-size:13.5px;">${d.short}</strong>
+              <strong style="font-size:1rem;flex-shrink:0;">${d.short}</strong>
               <span class="muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(meta[d.id]?.place || '')}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-              <strong class="tabular" style="width:46px;text-align:right;">${cur}명</strong>
+              <strong class="tabular" style="font-size:1.05rem;min-width:52px;text-align:right;">${cur}명</strong>
               ${prev ? diffBadge(cur - prv) : ''}
             </div>
           </div>
           <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((cur / maxDeptStu) * 100)}%"></div></div>
         </div>`;
       }).join('')}
-      <div class="grid2" style="padding-top:10px;border-top:1px solid var(--border);">
-        <div class="soft row" style="padding:10px 14px;"><span class="muted" style="font-weight:600;">${is2027Mode() ? '주나들이 스태프' : '스태프'}</span><strong class="tabular">${w.depts['스탭']?.teacher || 0}명</strong></div>
-        <div class="soft row" style="padding:10px 14px;"><span class="muted" style="font-weight:600;">본부</span><strong class="tabular">${w.depts['본부']?.teacher || 0}명</strong></div>
+      <div class="grid2" style="padding-top:12px;border-top:1px solid var(--border);">
+        <div class="soft row" style="padding:12px 14px;"><span class="muted" style="font-weight:700;">${is2027Mode() ? '스태프' : '스태프'}</span><strong class="tabular" style="font-size:1rem;">${w.depts['스탭']?.teacher || 0}명</strong></div>
+        <div class="soft row" style="padding:12px 14px;"><span class="muted" style="font-weight:700;">본부</span><strong class="tabular" style="font-size:1rem;">${w.depts['본부']?.teacher || 0}명</strong></div>
       </div>
     </div>
 
-    <!-- Service Time (1~4부) & Grade Split -->
-    <div class="card stack" style="gap:10px;padding:16px;">
-      <strong style="font-size:14px;">예배 시간별 (학생)</strong>
-      <div class="${svcs.length === 4 ? 'grid4' : 'grid3'}" style="text-align:center;">
-        ${svcs.map(s => `<div class="soft" style="padding:10px 4px;"><div class="muted">${s}</div><div class="tabular" style="font-weight:800;font-size:15px;">${svcCount(w,s)}</div><div class="muted tabular">${pctStr(svcCount(w,s),t.student)}</div></div>`).join('')}
+    <!-- Service Time (2x2 spacious for 4 services) & Grade Split -->
+    <div class="card stack" style="gap:12px;">
+      <strong class="sec-title">예배 시간별 (학생)</strong>
+      <div class="${svcs.length === 4 ? 'grid2' : 'grid3'}">
+        ${svcs.map(s => `<div class="soft" style="padding:13px 14px;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-weight:700;color:var(--text-sub);">${s}</span>
+          <div style="text-align:right;" class="tabular">
+            <strong style="font-size:1.1rem;">${svcCount(w,s)}명</strong>
+            <span class="muted" style="margin-left:4px;">${pctStr(svcCount(w,s),t.student)}</span>
+          </div>
+        </div>`).join('')}
       </div>
     </div>
-    <div class="card stack" style="gap:10px;padding:16px;">
-      <strong style="font-size:14px;">학년별 (학생)</strong>
+    <div class="card stack" style="gap:12px;">
+      <strong class="sec-title">학년별 (학생)</strong>
       <div class="grid3" style="text-align:center;">
-        ${[1,2,3].map(g => `<div class="soft" style="padding:10px 4px;"><div class="muted">${g}학년</div><div class="tabular" style="font-weight:800;font-size:15px;">${grCount(w,g)}</div><div class="muted tabular">${pctStr(grCount(w,g),t.student)}</div></div>`).join('')}
+        ${[1,2,3].map(g => `<div class="soft" style="padding:13px 8px;"><div class="muted" style="font-weight:700;">${g}학년</div><div class="tabular" style="font-weight:800;font-size:1.15rem;margin-top:4px;">${grCount(w,g)}명</div><div class="muted tabular" style="margin-top:2px;">${pctStr(grCount(w,g),t.student)}</div></div>`).join('')}
       </div>
     </div>`;
 
@@ -1197,8 +1213,8 @@ function renderHome() {
 }
 
 function renderChartSvg(weeks, actDate, wide) {
-  const W = wide ? Math.max(480, weeks.length * 54 + 48) : 340, H = 174;
-  const pL = 28, pR = 28, pT = 30, pB = 32;
+  const W = wide ? Math.max(520, weeks.length * 60 + 52) : 340, H = 196;
+  const pL = 28, pR = 28, pT = 34, pB = 36;
   const vals = weeks.map(w => totals(w).student);
   const minV = Math.max(0, Math.min(...vals) - 20), maxV = Math.max(...vals) + 20, span = Math.max(30, maxV - minV);
   const xAt = i => weeks.length === 1 ? W / 2 : pL + (i / (weeks.length - 1)) * (W - pL - pR);
@@ -1212,17 +1228,17 @@ function renderChartSvg(weeks, actDate, wide) {
   const baseY = H - pB;
   const area = `${d} L ${xAt(vals.length - 1)} ${baseY} L ${xAt(0)} ${baseY} Z`;
   return `
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%;${wide?'min-width:460px;':''}height:auto;display:block;">
-      <line x1="${pL}" y1="${baseY}" x2="${W-pR}" y2="${baseY}" stroke="var(--border)" />
-      <path d="${area}" fill="var(--primary)" opacity="0.12" />
-      <path d="${d}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" />
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;${wide?'min-width:500px;':''}height:auto;display:block;">
+      <line x1="${pL}" y1="${baseY}" x2="${W-pR}" y2="${baseY}" stroke="var(--border-strong)" />
+      <path d="${area}" fill="var(--primary)" opacity="0.13" />
+      <path d="${d}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" />
       ${weeks.map((w, i) => {
         const x = xAt(i), y = yAt(vals[i]), act = w.date === actDate;
         return `<g data-pw="${w.date}" style="cursor:pointer;">
-          <circle cx="${x}" cy="${y}" r="14" fill="transparent" />
-          <circle cx="${x}" cy="${y}" r="${act?5.5:3.5}" fill="${act?'var(--primary)':'var(--card)'}" stroke="var(--primary)" stroke-width="2.4" />
-          <text x="${x}" y="${y-11}" text-anchor="middle" font-size="11.5" font-weight="${act?800:600}" fill="${act?'var(--primary)':'var(--text)'}">${vals[i]}</text>
-          <text x="${x}" y="${H-9}" text-anchor="middle" font-size="11.5" font-weight="${act?700:500}" fill="${act?'var(--primary)':'var(--muted)'}">${fmtShort(w.date)}</text>
+          <circle cx="${x}" cy="${y}" r="16" fill="transparent" />
+          <circle cx="${x}" cy="${y}" r="${act?6.5:4}" fill="${act?'var(--primary)':'var(--card)'}" stroke="var(--primary)" stroke-width="2.6" />
+          <text x="${x}" y="${y-13}" text-anchor="middle" font-size="13.5" font-weight="${act?800:700}" fill="${act?'var(--primary)':'var(--text)'}">${vals[i]}</text>
+          <text x="${x}" y="${H-10}" text-anchor="middle" font-size="12.5" font-weight="${act?800:600}" fill="${act?'var(--primary)':'var(--muted)'}">${fmtShort(w.date)}</text>
         </g>`;
       }).join('')}
     </svg>`;
@@ -1253,7 +1269,7 @@ function renderInput() {
 
   const stepItem = (label, key, val, isStu) => `
     <div class="stepper">
-      <strong style="font-size:14px;">${label}</strong>
+      <strong style="font-size:1rem;">${label}</strong>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="sbtn" data-step="${key}|-1">−</button>
         <input type="number" min="0" data-field="${key}" value="${val||0}" class="${isStu?'stu-in':''} sinp tabular" />
@@ -2338,6 +2354,22 @@ function openReportPage() {
 // ============================================================
 // 10. GLOBAL EVENT WIRING
 // ============================================================
+function applyLargeText(on) {
+  document.documentElement.classList.toggle('large-text', on);
+  const btn = document.getElementById('btnFontToggle');
+  if (btn) {
+    btn.classList.toggle('active', on);
+    btn.textContent = on ? '보통글씨' : '큰글씨';
+  }
+}
+applyLargeText(localStorage.getItem('hs_large_text') === '1');
+document.getElementById('btnFontToggle').onclick = () => {
+  const next = !document.documentElement.classList.contains('large-text');
+  localStorage.setItem('hs_large_text', next ? '1' : '0');
+  applyLargeText(next);
+  toast(next ? '큰글씨 모드로 전환했어요' : '기본 글자 크기로 돌아왔어요');
+};
+
 document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => setTab(b.getAttribute('data-tab')); });
 document.getElementById('yearSel').onchange = e => {
   year = e.target.value; weekDate = ''; statsMonth = '';
