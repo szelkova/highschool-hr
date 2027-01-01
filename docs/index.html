@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="고등학교 인적자원부 2027년 8개 부서(1~4부) 실시간 출결·인원·통계 통합 관리 웹앱" />
-  <title>고등학교 인적자원부 · 출결 관리</title>
+  <meta name="description" content="명성교회 고등학교 인적자원부 2027년 8개 부서(1~4부) 실시간 출결·인원·통계 통합 관리 웹앱" />
+  <title>명성교회 고등부 · 인적자원부 출결 관리</title>
+  <link rel="icon" type="image/png" href="./myungsung-logo.png" />
+  <link rel="apple-touch-icon" href="./myungsung-logo.png" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
@@ -607,13 +609,84 @@
     .list-item:last-child { border-bottom: 0; }
     .list-item:hover { background: var(--hover-bg); }
 
+    /* Official Myungsung Church Logo Assets */
+    .logo-img-lg {
+      width: 64px; height: 64px; border-radius: 17px; display: block; margin: 0 auto 16px;
+      box-shadow: 0 8px 22px rgba(15, 36, 77, 0.24); object-fit: cover;
+    }
+    .logo-img-sm {
+      width: 34px; height: 34px; border-radius: 9px; display: block; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(15, 36, 77, 0.16); object-fit: cover;
+    }
+    .brand-btn {
+      display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+      border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left;
+    }
+
+    /* Quick-Jump 4-Icon Menu Dock (Toss / Kakao Style) */
+    .quick-dock {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      background: var(--card); border-radius: 20px; padding: 12px 10px;
+      border: 1px solid var(--divider); box-shadow: var(--shadow);
+    }
+    .qdock-btn {
+      border: 0; background: transparent; color: var(--ink); padding: 6px 2px;
+      border-radius: 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .qdock-btn:hover { background: var(--soft); }
+    .qdock-btn:active { transform: scale(0.96); }
+    .qdock-ico {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qdock-ico svg { width: 22px; height: 22px; stroke-width: 2.1; }
+    .qdock-lbl { font-size: 0.76rem; font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+
+    /* All-Menu Quick-Jump Sheet Drawer */
+    .menu-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(10, 18, 34, 0.52); backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .menu-drawer {
+      width: 100%; max-width: 520px;
+      background: var(--card); color: var(--ink);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+      border-top: 1px solid var(--border);
+      max-height: 86svh; overflow-y: auto;
+    }
+    .menu-item {
+      width: 100%; border: 0; background: transparent; color: var(--ink);
+      padding: 12px; border-radius: 15px; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 13px;
+      transition: background 0.14s;
+    }
+    .menu-item:hover { background: var(--soft); }
+    .menu-item.active { background: var(--primary-soft); }
+    .menu-item-ico {
+      width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .menu-item-ico svg { width: 21px; height: 21px; stroke-width: 2; }
+    .menu-item-title { font-size: 0.96rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+    .menu-item.active .menu-item-title { color: var(--primary); }
+    .menu-item-sub { font-size: 0.78rem; color: var(--subtle); margin-top: 2px; }
+    @media (min-width: 640px) {
+      .menu-backdrop { align-items: center; padding: 20px; }
+      .menu-drawer { border-radius: 24px; border: 1px solid var(--border); padding: 22px; }
+    }
+
     /* Footer */
     .app-footer {
       text-align: center; font-size: 0.76rem; color: var(--subtle);
       margin-top: 22px; padding: 0 12px; line-height: 1.6;
     }
 
-    /* Mobile Fixed 5-Tab Bottom Bar (Short 2-char labels = NEVER wraps!) */
+    /* Mobile Fixed 5-Tab Bottom Bar (Material 3 / Kakao Pill Highlight!) */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       background: var(--bnav-bg);
@@ -630,20 +703,25 @@
     .bnav-btn {
       position: relative; border: 0; background: transparent;
       color: var(--subtle); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      padding: 6px 2px 4px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 4px 2px; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
     }
-    .bnav-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .bnav-ico {
+      width: 48px; height: 30px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .bnav-btn svg { width: 21px; height: 21px; stroke-width: 2; }
     .bnav-btn.active { color: var(--primary); font-weight: 800; }
-    .bnav-btn.active::before {
-      content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-      width: 32px; height: 3px; border-radius: 0 0 4px 4px; background: var(--primary);
-    }
+    .bnav-btn.active .bnav-ico { background: var(--primary-soft); color: var(--primary); }
 
     /* Narrow mobile + Extra-large 20px safety rules (Zero clipping!) */
     @media (max-width: 400px) {
       .top-bar-inner { padding: 0 14px; }
       html.fs-xlarge .brand-name { font-size: 0.88rem; }
+      .qdock-ico { width: 40px; height: 40px; border-radius: 13px; }
+      .qdock-lbl { font-size: 0.72rem; }
+      html.fs-xlarge .qdock-lbl { font-size: 0.68rem; }
       .date-bar { gap: 6px; padding: 6px 10px 6px 12px; }
       .date-bar select, .date-bar input[type="date"] { font-size: 0.9rem; }
       html.fs-xlarge .date-bar select, html.fs-xlarge .date-bar input[type="date"] { font-size: 0.84rem; }
@@ -669,16 +747,24 @@
         display: flex; flex-direction: column; justify-content: space-between;
         position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
         background: var(--card); border-right: 1px solid var(--border);
-        padding: 24px 16px; z-index: 45;
+        padding: 22px 16px; z-index: 45;
       }
-      .side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 20px; border-bottom: 1px solid var(--divider); margin-bottom: 14px; }
-      .side-links { display: flex; flex-direction: column; gap: 4px; }
+      .side-brand {
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        padding: 4px 6px 18px; border: 0; border-bottom: 1px solid var(--divider);
+        margin-bottom: 14px; background: transparent; cursor: pointer; text-align: left; color: var(--ink);
+      }
+      .side-sec {
+        font-size: 0.7rem; font-weight: 800; color: var(--subtle);
+        padding: 10px 12px 4px; letter-spacing: 0.02em;
+      }
+      .side-links { display: flex; flex-direction: column; gap: 3px; }
       .snav-btn {
-        width: 100%; height: 46px; padding: 0 14px; border: 0; border-radius: 12px;
-        background: transparent; color: var(--muted); font-size: 0.92rem; font-weight: 700;
+        width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
+        background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 700;
         display: flex; align-items: center; gap: 11px; cursor: pointer; text-align: left;
       }
-      .snav-btn svg { width: 20px; height: 20px; stroke-width: 2; flex-shrink: 0; }
+      .snav-btn svg { width: 19px; height: 19px; stroke-width: 2; flex-shrink: 0; }
       .snav-btn:hover { background: var(--soft); color: var(--ink); }
       .snav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 800; }
 
@@ -706,11 +792,8 @@
   <div id="authGate" class="auth-shell">
     <div class="auth-card stack">
       <div>
-        <div class="brand-mark">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 4v10"/><path d="M8.5 8h7"/><path d="M4 19.5c2.5-1.5 5.5-1.5 8 0 2.5-1.5 5.5-1.5 8 0"/>
-          </svg>
-        </div>
+        <img src="./myungsung-logo.png" alt="명성교회 로고" class="logo-img-lg" />
+        <div class="subtle" style="font-weight:700;margin-bottom:2px;">명일동 명성교회</div>
         <h1 style="margin:0 0 6px;font-size:1.35rem;font-weight:800;">고등학교 인적자원부</h1>
         <p id="authGateMsg" class="muted" style="margin:0;">2027년 8개 부서(1~4부) 출결 · 인원 통합 관리</p>
       </div>
@@ -737,18 +820,15 @@
     <!-- Desktop Sidebar -->
     <aside class="side-nav no-print" aria-label="사이드 메뉴">
       <div>
-        <div class="side-brand">
-          <div class="brand-mini">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 4v10"/><path d="M8.5 8h7"/><path d="M4 19.5c2.5-1.5 5.5-1.5 8 0 2.5-1.5 5.5-1.5 8 0"/>
-            </svg>
-          </div>
+        <button type="button" id="btnSideBrandHome" class="side-brand" title="홈으로 이동">
+          <img src="./myungsung-logo.png" alt="명성교회 로고" class="logo-img-sm" />
           <div>
-            <div style="font-size:0.95rem;font-weight:800;line-height:1.2;">고등학교</div>
-            <div class="subtle" style="font-size:0.76rem;font-weight:600;">인적자원부</div>
+            <div style="font-size:0.94rem;font-weight:800;line-height:1.2;">명성교회 고등부</div>
+            <div class="subtle" style="font-size:0.74rem;font-weight:600;">인적자원부</div>
           </div>
-        </div>
+        </button>
         <div class="side-links">
+          <div class="side-sec">출결 · 보고</div>
           <button data-tab="home" class="snav-btn active">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <span>출석 현황</span>
@@ -757,17 +837,22 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
             <span>출결 입력</span>
           </button>
-          <button data-tab="members" class="snav-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>인원 · 연락처</span>
+          <button id="btnSideReport" type="button" class="snav-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>카톡 보고서</span>
           </button>
           <button data-tab="stats" class="snav-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg>
             <span>출석 통계</span>
           </button>
+          <div class="side-sec">명단 · 관리</div>
+          <button data-tab="members" class="snav-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>인원 · 연락처</span>
+          </button>
           <button data-tab="admin" class="snav-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>관리 · 권한</span>
+            <span>관리 · 설정</span>
           </button>
         </div>
       </div>
@@ -775,16 +860,14 @@
     </aside>
 
     <div class="app-body">
-      <!-- Clean Top Bar (Zero clutter, zero wrap!) -->
+      <!-- Clean Top Bar (Myungsung Logo + Quick Menu Drawer) -->
       <header class="top-bar no-print">
         <div class="top-bar-inner">
           <div class="brand-inline">
-            <div class="brand-mini" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 4v10"/><path d="M8.5 8h7"/><path d="M4 19.5c2.5-1.5 5.5-1.5 8 0 2.5-1.5 5.5-1.5 8 0"/>
-              </svg>
-            </div>
-            <span class="brand-name">고등부 출결</span>
+            <button type="button" id="btnBrandHome" class="brand-btn" title="홈으로 이동">
+              <img src="./myungsung-logo.png" alt="명성교회 로고" class="logo-img-sm" />
+              <span class="brand-name">명성 고등부</span>
+            </button>
           </div>
           <div id="deskCrumb" class="desk-crumb">출석 현황</div>
           <div class="top-actions">
@@ -794,9 +877,9 @@
               <option value="2025">2025년</option>
             </select>
             <button id="btnThemeToggle" class="icon-circle" title="다크모드 전환" aria-label="다크모드 전환"></button>
-            <button id="btnTopReport" class="icon-circle" title="카톡 보고서" aria-label="카톡 보고서">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+            <button id="btnOpenMenu" class="icon-circle" title="전체 메뉴" aria-label="전체 메뉴">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
               </svg>
             </button>
           </div>
@@ -882,33 +965,105 @@
         </section>
 
         <footer class="app-footer no-print">
-          Firebase 실시간 DB · 서울 리전 · 권한별 보안 보호됨
+          명성교회 고등학교 인적자원부 · Firebase 실시간 DB · 권한별 보안 보호됨
         </footer>
       </main>
     </div>
 
-    <!-- Mobile Fixed 5-Tab Bottom Bar (2-char labels = guaranteed 1-line!) -->
+    <!-- All-Menu Quick-Jump Sheet (1-tap access to every feature!) -->
+    <div id="menuBackdrop" class="menu-backdrop hidden no-print" role="dialog" aria-modal="true" aria-label="전체 메뉴">
+      <div class="menu-drawer stack" style="gap:10px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--divider);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="./myungsung-logo.png" alt="명성교회 로고" class="logo-img-sm" />
+            <div>
+              <strong style="font-size:1rem;display:block;line-height:1.2;">전체 메뉴</strong>
+              <span class="subtle">명성교회 고등학교 인적자원부</span>
+            </div>
+          </div>
+          <button type="button" id="btnCloseMenu" class="btn btn-soft btn-sm">닫기</button>
+        </div>
+        <div class="stack" style="gap:4px;">
+          <button type="button" class="menu-item" data-qnav="home">
+            <span class="menu-item-ico" style="background:var(--svc2-soft);color:var(--svc2-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </span>
+            <div>
+              <div class="menu-item-title">출석 현황 (홈)</div>
+              <div class="menu-item-sub">이번 주 전체 출석 · 미제출 알림 · 부서별 카드</div>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-qnav="input">
+            <span class="menu-item-ico" style="background:var(--svc3-soft);color:var(--svc3-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <div>
+              <div class="menu-item-title">출결 입력</div>
+              <div class="menu-item-sub">부서별 인원 입력 · 지난주 불러오기 · 엑셀/사진</div>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-qnav="report">
+            <span class="menu-item-ico" style="background:var(--svc1-soft);color:var(--svc1-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </span>
+            <div>
+              <div class="menu-item-title">카톡 보고서 만들기</div>
+              <div class="menu-item-sub">주간표 · 월간표 이미지 저장 · 카톡 공유</div>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-qnav="stats">
+            <span class="menu-item-ico" style="background:var(--svc4-soft);color:var(--svc4-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg>
+            </span>
+            <div>
+              <div class="menu-item-title">출석 통계 (주간 · 월간 · 연간)</div>
+              <div class="menu-item-sub">부서별 최대·최소·평균 · CSV 다운로드 · 인쇄</div>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-qnav="members">
+            <span class="menu-item-ico" style="background:var(--svc2-soft);color:var(--svc2-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <div>
+              <div class="menu-item-title">인원 · 연락처</div>
+              <div class="menu-item-sub">학생 · 교사 · 부장단 명단 조회 및 전화 걸기</div>
+            </div>
+          </button>
+          <button type="button" class="menu-item" data-qnav="admin">
+            <span class="menu-item-ico" style="background:var(--svc0-soft);color:var(--svc0-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div>
+              <div class="menu-item-title">관리 · 설정</div>
+              <div class="menu-item-sub">담당자 권한 승인 · 재적 · 다크모드 · 글자 크기</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Fixed 5-Tab Bottom Bar (Pill Active Capsule + 2-char labels!) -->
     <nav class="bottom-nav no-print" aria-label="하단 메뉴">
       <div class="bottom-nav-inner">
         <button data-tab="home" class="bnav-btn active">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="bnav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
           <span>홈</span>
         </button>
         <button data-tab="input" class="bnav-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span class="bnav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
           <span>입력</span>
         </button>
         <button data-tab="members" class="bnav-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="bnav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
           <span>인원</span>
         </button>
         <button data-tab="stats" class="bnav-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg>
+          <span class="bnav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg></span>
           <span>통계</span>
         </button>
         <button data-tab="admin" class="bnav-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>관리</span>
+          <span class="bnav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span>설정</span>
         </button>
       </div>
     </nav>
@@ -1543,6 +1698,34 @@ function renderHome() {
           </div>
         </div>
 
+        <!-- Intuitive 4-Icon Quick-Jump Menu Dock (1-tap anywhere!) -->
+        <div class="quick-dock no-print" aria-label="빠른 메뉴">
+          <button type="button" class="qdock-btn" data-qdock="input">
+            <span class="qdock-ico" style="background:var(--svc2-soft);color:var(--svc2-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <span class="qdock-lbl">출결 입력</span>
+          </button>
+          <button type="button" class="qdock-btn" data-qdock="report">
+            <span class="qdock-ico" style="background:var(--svc1-soft);color:var(--svc1-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            </span>
+            <span class="qdock-lbl">카톡 보고</span>
+          </button>
+          <button type="button" class="qdock-btn" data-qdock="stats">
+            <span class="qdock-ico" style="background:var(--svc3-soft);color:var(--svc3-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V8"/><path d="M18 17v-8"/></svg>
+            </span>
+            <span class="qdock-lbl">출석 통계</span>
+          </button>
+          <button type="button" class="qdock-btn" data-qdock="members">
+            <span class="qdock-ico" style="background:var(--svc4-soft);color:var(--svc4-ink);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="qdock-lbl">인원 명단</span>
+          </button>
+        </div>
+
         <!-- Sunday Morning Action Briefing -->
         ${missingDepts.length > 0 ? `
           <div class="brief-box brief-warn no-print">
@@ -1676,6 +1859,13 @@ function renderHome() {
   const gs = document.getElementById('btnGoStats'); if (gs) gs.onclick = () => setTab('stats');
   const qm = document.getElementById('btnQuickSetMeta'); if (qm) qm.onclick = () => setTab('admin');
   document.getElementById('btnSeeStats').onclick = () => setTab('stats');
+  el.querySelectorAll('[data-qdock]').forEach(b => {
+    b.onclick = () => {
+      const target = b.getAttribute('data-qdock');
+      if (target === 'report') openReportPage();
+      else setTab(target);
+    };
+  });
   const rng = document.getElementById('btnRng'); if (rng) rng.onclick = () => { showAllWeeksChart = !showAllWeeksChart; renderHome(); };
   const cr = document.getElementById('btnCopyRemind');
   if (cr) {
@@ -2615,6 +2805,9 @@ function getReportCtx() {
   return { deptsList, svcs, weeks, meta, reg, w, prev, t, pt, cumNew, memo };
 }
 
+const churchLogoImg = new Image();
+churchLogoImg.src = './myungsung-logo.png';
+
 function drawWeeklyCanvas(d) {
   const { deptsList, svcs, weeks, meta, reg, w, prev, t, pt, cumNew, memo } = d;
   const F = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -2627,12 +2820,22 @@ function drawWeeklyCanvas(d) {
   rRect(ctx,20,20,W-40,H-40,20); ctx.fillStyle='#fff'; ctx.fill(); ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1.5; ctx.stroke();
 
   ctx.save(); rRect(ctx,20,20,W-40,118,20); ctx.clip();
-  const g = ctx.createLinearGradient(20,20,W-20,138); g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#3182f6');
+  const g = ctx.createLinearGradient(20,20,W-20,138); g.addColorStop(0,'#0b1936'); g.addColorStop(1,'#1d4ed8');
   ctx.fillStyle=g; ctx.fillRect(20,20,W-40,118); ctx.restore();
 
-  rRect(ctx,50,44,166,24,12); ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill();
-  ctx.fillStyle='#fff'; ctx.font=`700 12px ${F}`; ctx.textAlign='left'; ctx.fillText('고등학교 인적자원부 보고', 62, 60);
-  ctx.font=`800 26px ${F}`; ctx.fillText(`${year}년 ${fmtKr(w.date)} 주일 출석 현황`, 50, 108);
+  let titleX = 50;
+  if (churchLogoImg.complete && churchLogoImg.naturalWidth > 0) {
+    ctx.save();
+    rRect(ctx, 48, 46, 58, 58, 13);
+    ctx.clip();
+    ctx.drawImage(churchLogoImg, 48, 46, 58, 58);
+    ctx.restore();
+    titleX = 120;
+  }
+
+  rRect(ctx,titleX,42,202,24,12); ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font=`700 12px ${F}`; ctx.textAlign='left'; ctx.fillText('명성교회 고등학교 인적자원부', titleX + 12, 58);
+  ctx.font=`800 25px ${F}`; ctx.fillText(`${year}년 ${fmtKr(w.date)} 주일 출석 현황`, titleX, 106);
   ctx.textAlign='right'; ctx.fillStyle='rgba(255,255,255,0.82)'; ctx.font=`600 13px ${F}`; ctx.fillText(`제출 ${t.submittedCount}/${t.totalDepts}개 부서 · 전체 출석`, W-50, 68);
   ctx.fillStyle='#fff'; ctx.font=`800 26px ${F}`; ctx.fillText(`${t.all}명${reg.allReg ? ` (${pctStr(t.all,reg.allReg)})` : ''}`, W-50, 106);
 
@@ -2866,11 +3069,14 @@ function renderReportPage() {
       document.getElementById('reportImgPreview').src = currentReportCanvas.toDataURL('image/png');
     };
     drawNow();
+    if (!churchLogoImg.complete) churchLogoImg.onload = drawNow;
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawNow);
   }
 }
 function openReportPage() {
   if (!getWeeksForYear().length) return toast('먼저 출석 데이터를 불러오거나 입력해 주세요');
+  document.querySelectorAll('.snav-btn').forEach(b => b.classList.remove('active'));
+  const sr = document.getElementById('btnSideReport'); if (sr) sr.classList.add('active');
   showSubPage('sub-report');
   renderReportPage();
 }
@@ -2878,16 +3084,59 @@ function openReportPage() {
 // ============================================================
 // 10. GLOBAL EVENT WIRING
 // ============================================================
-document.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => setTab(b.getAttribute('data-tab')); });
+const menuBackdrop = document.getElementById('menuBackdrop');
+function openQuickMenu() {
+  if (!menuBackdrop) return;
+  const inReport = !document.getElementById('sub-report').classList.contains('hidden');
+  const curKey = inReport ? 'report' : activeTab;
+  menuBackdrop.querySelectorAll('[data-qnav]').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-qnav') === curKey);
+  });
+  menuBackdrop.classList.remove('hidden');
+}
+function closeQuickMenu() {
+  if (menuBackdrop) menuBackdrop.classList.add('hidden');
+}
+
+document.querySelectorAll('[data-tab]').forEach(b => {
+  b.onclick = () => {
+    const sr = document.getElementById('btnSideReport'); if (sr) sr.classList.remove('active');
+    setTab(b.getAttribute('data-tab'));
+  };
+});
 document.getElementById('yearSel').onchange = e => {
   year = e.target.value; weekDate = ''; statsMonth = '';
   const list = getDepts(year);
   if (!myDept() && !list.some(d => d.id === inputDept)) inputDept = list[0].id;
   subscribeYearAttendance(); closeSubPages();
 };
-document.getElementById('btnTopReport').onclick = openReportPage;
+const btnBrandHome = document.getElementById('btnBrandHome');
+if (btnBrandHome) btnBrandHome.onclick = () => setTab('home');
+const btnSideBrandHome = document.getElementById('btnSideBrandHome');
+if (btnSideBrandHome) btnSideBrandHome.onclick = () => setTab('home');
+const btnSideReport = document.getElementById('btnSideReport');
+if (btnSideReport) btnSideReport.onclick = openReportPage;
+const btnOpenMenu = document.getElementById('btnOpenMenu');
+if (btnOpenMenu) btnOpenMenu.onclick = openQuickMenu;
+const btnCloseMenu = document.getElementById('btnCloseMenu');
+if (btnCloseMenu) btnCloseMenu.onclick = closeQuickMenu;
+if (menuBackdrop) {
+  menuBackdrop.onclick = e => { if (e.target === menuBackdrop) closeQuickMenu(); };
+  menuBackdrop.querySelectorAll('[data-qnav]').forEach(b => {
+    b.onclick = () => {
+      const target = b.getAttribute('data-qnav');
+      closeQuickMenu();
+      if (target === 'report') openReportPage();
+      else setTab(target);
+    };
+  });
+}
 document.getElementById('btnCloseMember').onclick = closeSubPages;
-document.getElementById('btnCloseReport').onclick = closeSubPages;
+document.getElementById('btnCloseReport').onclick = () => {
+  const sr = document.getElementById('btnSideReport'); if (sr) sr.classList.remove('active');
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === activeTab));
+  closeSubPages();
+};
 document.getElementById('mType').onchange = syncMType;
 
 document.getElementById('memberForm').onsubmit = async e => {
